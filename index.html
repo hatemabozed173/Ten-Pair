@@ -80,6 +80,7 @@ h2 { margin: 0; font-size: 1rem; }
 .board {
   direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr);
   background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  min-height: 180px;
 }
 .cell {
   aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
@@ -180,7 +181,7 @@ h2 { margin: 0; font-size: 1rem; }
     <div class="who-meta">
       <span id="who-intro">أنت مين؟ اكتب اسمك:</span>
       <strong id="who-label" hidden></strong>
-      <span id="sync-state">· وضع محلي</span>
+      <span id="sync-state">· جاري التهيئة</span>
     </div>
     <div class="who-pick" id="who-editor">
       <input id="who-input" type="text" maxlength="24" placeholder="اكتب اسمك هنا..." autocomplete="off">
@@ -259,18 +260,18 @@ h2 { margin: 0; font-size: 1rem; }
 
   <footer class="ver-footer">
     <span>Ten Pair</span>
-    <span id="app-version">v2.3</span>
+    <span id="app-version">v2.4</span>
   </footer>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = "v2.3";
+  var APP_VERSION = "v2.4";
   var W = 9, START = 40, MAX_ADDS = 5;
   var $ = function (id) { return document.getElementById(id); };
+
+  if ($("app-version")) $("app-version").textContent = APP_VERSION;
 
   var firebaseConfig = {
     apiKey: "AIzaSyBKkBakOMbd_KAWAf0p3VQHAfQYMwalUY0",
@@ -292,8 +293,6 @@ h2 { margin: 0; font-size: 1rem; }
 
   var PROGRESS_KEY = "tenpair-progress-v1";
   var PLAYER_KEY = "tenpair-player-v2";
-
-  if ($("app-version")) $("app-version").textContent = APP_VERSION;
 
   try { best = parseInt(localStorage.getItem("tenpair-best"), 10) || 0; } catch (e) {}
   try {
@@ -358,9 +357,10 @@ h2 { margin: 0; font-size: 1rem; }
   }
   var msgTimer = null;
   function setMsg(t) {
+    if (!$("msg")) return;
     $("msg").textContent = t || "";
     clearTimeout(msgTimer);
-    if (t) msgTimer = setTimeout(function () { $("msg").textContent = ""; }, 5000);
+    if (t) msgTimer = setTimeout(function () { if ($("msg")) $("msg").textContent = ""; }, 6000);
   }
   function nameOf(id) {
     if (!id) return "لاعب";
@@ -552,6 +552,10 @@ h2 { margin: 0; font-size: 1rem; }
   }
 
   function renderGame() {
+    if (!Array.isArray(g) || !g.length) {
+      newGame({ type: "free" });
+      return;
+    }
     var active = g.filter(function (v) { return v !== null; });
     var html = "", total = Math.ceil(g.length / W) * W, i;
     for (i = 0; i < total; i++) {
@@ -831,4 +835,207 @@ h2 { margin: 0; font-size: 1rem; }
       });
 
       kids.push(h("div", { class: "settle-box" }, [
-        h("div",
+        h("div", { class: "meta", text: "الطرف الآخر وافق. بعد التنفيذ، إيه اللي حصل وهدي تلميحات قد إيه؟" }),
+        h("div", { class: "settle-row" }, [outcomeSel]),
+        h("div", { class: "settle-row" }, [hintsWrap, confirmBtn])
+      ]));
+    }
+
+    return h("div", { class: "card" }, kids);
+  }
+
+  async function guarded(fn) {
+    if (!online || !canWrite) { setMsg("المزامنة غير متاحة دلوقتي."); return false; }
+    if (!myId || !myName) {
+      setMsg("اكتب اسمك الأول في خانة 'أنت مين؟' اللي فوق.");
+      showTab("fav");
+      $("who-input").focus();
+      return false;
+    }
+    try { await fn(); return true; } catch (e) { setMsg("حصلت مشكلة في الحفظ، جرب تاني."); return false; }
+  }
+
+  function addFavor(title, reward, direction) {
+    return guarded(function () {
+      return db.collection("favors").add({
+        title: title,
+        reward: reward,
+        direction: direction,
+        by: myId,
+        byName: myName,
+        status: "proposed",
+        at: Date.now()
+      });
+    });
+  }
+
+  function respondFavor(f, accept) {
+    return guarded(function () {
+      if (accept) {
+        return db.doc("favors/" + f.id).update({
+          status: "accepted",
+          acceptedBy: myId,
+          acceptedByName: myName,
+          acceptedAt: Date.now()
+        });
+      }
+      return db.doc("favors/" + f.id).update({
+        status: "rejected",
+        rejectedBy: myId,
+        rejectedAt: Date.now()
+      });
+    });
+  }
+
+  function settleFavor(f, outcome, hintsAmount) {
+    return guarded(async function () {
+      var targetId = getHintRecipientId(f);
+      if (hintsAmount > 0 && targetId) {
+        await db.doc("ledger/favor_" + f.id).set({
+          uid: targetId,
+          delta: hintsAmount,
+          reason: "favor_" + outcome,
+          ref: f.id,
+          at: Date.now()
+        });
+      }
+      await db.doc("favors/" + f.id).update({
+        status: "done",
+        outcome: outcome,
+        finalReward: hintsAmount,
+        recipientId: targetId || null,
+        settledAt: Date.now()
+      });
+    });
+  }
+
+  function removeFavor(f) { return guarded(function () { return db.doc("favors/" + f.id).delete(); }); }
+  function removeChallenge(c) { return guarded(function () { return db.doc("challenges/" + c.id).delete(); }); }
+  function playChallenge(c) {
+    showTab("game");
+    newGame({ type: "challenge", id: c.id, title: c.title, seed: Number(c.seed) || 1 });
+    window.scrollTo(0, 0);
+  }
+
+  $("who-save").addEventListener("click", savePlayerIdentity);
+  $("who-edit").addEventListener("click", function () {
+    editingIdentity = true;
+    syncPlayerUI();
+    $("who-input").focus();
+  });
+  $("who-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); savePlayerIdentity(); }
+  });
+
+  $("dir-request").addEventListener("click", function () {
+    offerDir = "request_for_me";
+    syncDirectionUI();
+  });
+  $("dir-offer").addEventListener("click", function () {
+    offerDir = "offer_for_other";
+    syncDirectionUI();
+  });
+
+  $("board").addEventListener("click", function (e) {
+    var b = e.target.closest(".cell");
+    if (b) pick(parseInt(b.getAttribute("data-i"), 10));
+  });
+  $("add").addEventListener("click", addNumbers);
+  $("hint").addEventListener("click", useHint);
+  $("new").addEventListener("click", function () { newGame(); });
+  $("free").addEventListener("click", function () { newGame({ type: "free" }); });
+  $("wallet").addEventListener("click", function () { showTab("fav"); });
+  $("t-game").addEventListener("click", function () { showTab("game"); });
+  $("t-chal").addEventListener("click", function () { showTab("chal"); });
+  $("t-fav").addEventListener("click", function () { showTab("fav"); });
+
+  ["غسل المواعين", "تحضير العشا", "مساج 10 دقايق", "ترتيب الأوضة", "عمل شاي أو قهوة"].forEach(function (t) {
+    $("presets").appendChild(h("button", { type: "button", text: t, onclick: function () { $("f-title").value = t; $("f-title").focus(); } }));
+  });
+
+  $("fav-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("f-title").value.trim();
+    if (!title) { setMsg("اكتب الخدمة الأول."); return; }
+    var reward = parseInt($("f-reward").value, 10) || 1;
+    addFavor(title, reward, offerDir).then(function (okSave) {
+      if (okSave) $("f-title").value = "";
+    });
+  });
+
+  $("chal-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("c-title").value.trim();
+    if (!title) { setMsg("اكتب اسم التحدي."); return; }
+    var seed = parseInt($("c-seed").value, 10);
+    if (!(seed > 0)) seed = 100000 + Math.floor(Math.random() * 900000);
+    var stake = $("c-stake").value.trim();
+    guarded(function () {
+      return db.collection("challenges").add({ title: title, stake: stake, seed: seed, by: myId, at: Date.now() });
+    }).then(function (okSave) {
+      if (okSave) { $("c-title").value = ""; $("c-stake").value = ""; $("c-seed").value = ""; }
+    });
+  });
+
+  /* تشغيل اللعبة فوراً بدون انتظار أي شيء خارجي */
+  try {
+    syncPlayerUI();
+    syncDirectionUI();
+    if (!loadProgress()) {
+      newGame({ type: "free" });
+    } else {
+      renderGame();
+    }
+    drawChallenges();
+    drawFavors();
+  } catch (err) {
+    newGame({ type: "free" });
+  }
+
+  function subscribe(name) {
+    try {
+      db.collection(name).onSnapshot(function (s) {
+        data[name] = s.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
+        loadedCount++;
+        online = true;
+        if ($("sync-state")) $("sync-state").textContent = "· متصل ومزامن";
+        renderLists();
+      }, function (err) {
+        online = false;
+        if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+        setMsg("تعذّر الاتصال بقاعدة البيانات: " + (err && err.code ? err.code : "تحقق من Rules"));
+        renderLists();
+      });
+    } catch (e) {}
+  }
+
+  function loadScript(src, cb) {
+    var sc = document.createElement("script");
+    sc.src = src;
+    sc.async = true;
+    sc.onload = function () { cb(null); };
+    sc.onerror = function () { cb(new Error("blocked")); };
+    document.body.appendChild(sc);
+  }
+
+  if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+  loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", function (e1) {
+    if (e1 || !window.firebase) return;
+    loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js", function (e2) {
+      if (e2 || !window.firebase || !window.firebase.firestore) return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        if (myId && myName) {
+          db.doc("players/" + myId).set({ name: myName, updatedAt: Date.now() }, { merge: true }).catch(function () {});
+        }
+        ["players", "ledger", "favors", "challenges", "results"].forEach(subscribe);
+      } catch (initErr) {
+        setMsg("مشكلة في تهيئة Firebase.");
+      }
+    });
+  });
+})();
+</script>
+
+</body></html>
