@@ -180,7 +180,7 @@ h2 { margin: 0; font-size: 1rem; }
     <div class="who-meta">
       <span id="who-intro">أنت مين؟ اكتب اسمك:</span>
       <strong id="who-label" hidden></strong>
-      <span id="sync-state">· جاري الاتصال...</span>
+      <span id="sync-state">· وضع محلي</span>
     </div>
     <div class="who-pick" id="who-editor">
       <input id="who-input" type="text" maxlength="24" placeholder="اكتب اسمك هنا..." autocomplete="off">
@@ -259,7 +259,7 @@ h2 { margin: 0; font-size: 1rem; }
 
   <footer class="ver-footer">
     <span>Ten Pair</span>
-    <span id="app-version">v2.2</span>
+    <span id="app-version">v2.3</span>
   </footer>
 </div>
 
@@ -268,7 +268,7 @@ h2 { margin: 0; font-size: 1rem; }
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = "v2.2";
+  var APP_VERSION = "v2.3";
   var W = 9, START = 40, MAX_ADDS = 5;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -282,7 +282,7 @@ h2 { margin: 0; font-size: 1rem; }
     measurementId: "G-FGNT5EHK30"
   };
 
-  var g, adds, hintsUsed, score, sel, hintPair, over, submitted, hintBusy = false, localHints = 3, best = 0;
+  var g = [], adds = MAX_ADDS, hintsUsed = 0, score = 0, sel = null, hintPair = null, over = false, submitted = false, hintBusy = false, localHints = 3, best = 0;
   var mode = { type: "free" };
   var offerDir = "request_for_me";
   var editingIdentity = false;
@@ -321,7 +321,9 @@ h2 { margin: 0; font-size: 1rem; }
       if (!raw) return false;
       var p = JSON.parse(raw);
       if (!p || !Array.isArray(p.g) || !p.g.length) return false;
-      g = p.g.map(function (v) { return (typeof v === "number" && v >= 1 && v <= 9) ? v : null; });
+      var cleanG = p.g.map(function (v) { return (typeof v === "number" && v >= 1 && v <= 9) ? v : null; });
+      if (!cleanG.some(function (v) { return v !== null; })) return false;
+      g = cleanG;
       adds = (typeof p.adds === "number") ? p.adds : MAX_ADDS;
       hintsUsed = (typeof p.hintsUsed === "number") ? p.hintsUsed : 0;
       score = (typeof p.score === "number") ? p.score : 0;
@@ -647,7 +649,7 @@ h2 { margin: 0; font-size: 1rem; }
     drawFavors();
     $("walletn").textContent = hintsAvail();
     $("hintn").textContent = hintsAvail();
-    if (g) $("hint").disabled = over || hintsAvail() <= 0 || hintBusy || !findMove();
+    if (g && g.length) $("hint").disabled = over || hintsAvail() <= 0 || hintBusy || !findMove();
   }
 
   function offNote(id) {
@@ -767,4 +769,66 @@ h2 { margin: 0; font-size: 1rem; }
     var kids = [
       h("div", { class: "top" }, [h("span", { class: "title", text: f.title }), h("span", { class: pillCls, text: pillText })]),
       h("div", { class: "meta", text: meta }),
-      h("div", { class: "row" }, [h("span", { class: "meta", text: hintLine }), h("span", { class: "num", text: (
+      h("div", { class: "row" }, [h("span", { class: "meta", text: hintLine }), h("span", { class: "num", text: (f.status === "done" ? finalHints : proposedHints) + " تلميح" })])
+    ];
+
+    var btns = [];
+    if (canWrite && online && myId) {
+      if (f.status === "proposed" && !isCreator) {
+        btns.push(h("button", { class: "btn sm primary", type: "button", text: "أوافق", onclick: function () { respondFavor(f, true); } }));
+        btns.push(h("button", { class: "btn sm danger", type: "button", text: "أرفض", onclick: function () { respondFavor(f, false); } }));
+      }
+      if (isCreator && f.status !== "done") {
+        btns.push(h("button", { class: "btn sm danger", type: "button", text: "حذف", onclick: function () { removeFavor(f); } }));
+      }
+    }
+    if (btns.length) kids.push(h("div", { class: "btns" }, btns));
+
+    if (canWrite && online && myId && isCreator && f.status === "accepted") {
+      var outcomeSel = h("select", { "aria-label": "حالة التنفيذ" }, [
+        h("option", { value: "done_exact", text: "اتعملت فعلاً (نفس التلميحات: " + proposedHints + ")" }),
+        h("option", { value: "different", text: "اتعملت بشكل مختلف (أحسن أو أوحش - حدد التلميحات)" }),
+        h("option", { value: "not_done", text: "متعملتش خالص (0 تلميحات)" })
+      ]);
+      var customHintsInput = h("input", {
+        type: "number",
+        min: "0",
+        max: "20",
+        value: String(proposedHints),
+        style: "width:84px",
+        "aria-label": "عدد التلميحات"
+      });
+      var hintsWrap = h("span", { class: "settle-row" }, [
+        h("span", { text: "التلميحات:" }),
+        customHintsInput
+      ]);
+
+      outcomeSel.addEventListener("change", function () {
+        if (outcomeSel.value === "not_done") {
+          customHintsInput.value = "0";
+          hintsWrap.style.display = "none";
+        } else if (outcomeSel.value === "done_exact") {
+          customHintsInput.value = String(proposedHints);
+          hintsWrap.style.display = "flex";
+        } else {
+          hintsWrap.style.display = "flex";
+          customHintsInput.focus();
+        }
+      });
+
+      var confirmBtn = h("button", {
+        class: "btn sm primary",
+        type: "button",
+        text: "تأكيد القرار",
+        onclick: function () {
+          var chosenOutcome = outcomeSel.value;
+          var amt = parseInt(customHintsInput.value, 10);
+          if (isNaN(amt) || amt < 0) amt = 0;
+          if (chosenOutcome === "not_done") amt = 0;
+          if (chosenOutcome === "done_exact") amt = proposedHints;
+          settleFavor(f, chosenOutcome, amt);
+        }
+      });
+
+      kids.push(h("div", { class: "settle-box" }, [
+        h("div",
