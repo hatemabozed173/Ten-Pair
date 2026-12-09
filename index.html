@@ -9,16 +9,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
 :root {
-  --bg: #EDF0F3;
-  --surface: #FFFFFF;
-  --fg: #14202B;
-  --muted: #5E6B78;
-  --line: #D3D9DF;
-  --accent: #1F6FEB;
-  --accent-fg: #FFFFFF;
-  --hint: #E39B00;
-  --bad: #D64545;
-  --good: #1E8E5A;
+  --bg: #EDF0F3; --surface: #FFFFFF; --fg: #14202B; --muted: #5E6B78; --line: #D3D9DF;
+  --accent: #1F6FEB; --accent-fg: #FFFFFF; --hint: #E39B00; --bad: #D64545; --good: #1E8E5A;
   --font-num: "Space Grotesk", ui-rounded, system-ui, sans-serif;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
 }
@@ -35,38 +27,21 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body {
-  background: var(--bg); color: var(--fg); font-family: var(--font-ui);
-  padding-block: 16px 32px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); padding-block: 16px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 h1 { margin: 0; font-family: var(--font-num); font-size: 1.5rem; letter-spacing: .01em; }
 h2 { margin: 0; font-size: 1rem; }
 .head-actions { display: flex; align-items: center; gap: 8px; }
-.chip {
-  font: inherit; font-size: .85rem; font-weight: 600; color: var(--fg); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer;
-}
+.chip { font: inherit; font-size: .85rem; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .chip b { font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-inline-start: 4px; color: var(--accent); }
-.who-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .84rem;
-}
+.who-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .84rem; }
 .who-bar .who-meta { color: var(--muted); }
 .who-bar strong { color: var(--fg); }
 .who-pick { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; min-width: 200px; }
-.who-pick input {
-  font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; flex: 1; min-width: 110px;
-}
+.who-pick input { font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; flex: 1; min-width: 110px; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
-.tab {
-  font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); background: none; border: 0;
-  border-bottom: 3px solid transparent; padding: 10px 4px; cursor: pointer;
-}
+.tab { font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 4px; cursor: pointer; }
 .tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
 .tab:focus-visible, .btn:focus-visible, .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .page { display: flex; flex-direction: column; gap: 14px; }
@@ -76,22 +51,10 @@ h2 { margin: 0; font-size: 1rem; }
 .scores { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); }
 .scores b { display: block; font-family: var(--font-num); font-size: 1.15rem; color: var(--fg); font-variant-numeric: tabular-nums; }
 .digits { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; direction: ltr; }
-.digits span {
-  text-align: center; font-family: var(--font-num); font-weight: 700; font-size: .95rem;
-  padding: 4px 0; border-bottom: 2px solid var(--accent); color: var(--fg);
-}
+.digits span { text-align: center; font-family: var(--font-num); font-weight: 700; font-size: .95rem; padding: 4px 0; border-bottom: 2px solid var(--accent); color: var(--fg); }
 .digits span.done { color: var(--muted); border-color: var(--line); text-decoration: line-through; opacity: .6; }
-.board {
-  direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr);
-  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
-  min-height: 180px;
-}
-.cell {
-  aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  background: transparent; color: var(--fg); font-family: var(--font-num); font-weight: 500;
-  font-size: clamp(1.25rem, 6.4vw, 1.9rem); font-variant-numeric: tabular-nums; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
+.board { direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; min-height: 180px; }
+.cell { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); font-family: var(--font-num); font-weight: 500; font-size: clamp(1.25rem, 6.4vw, 1.9rem); font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cell:nth-child(9n) { border-right: 0; }
 .cell.empty { cursor: default; }
 .cell.sel { background: var(--accent); color: var(--accent-fg); }
@@ -104,41 +67,23 @@ h2 { margin: 0; font-size: 1rem; }
 .status.win { color: var(--good); font-weight: 600; }
 .status.lose { color: var(--bad); font-weight: 600; }
 .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-.btn {
-  position: relative; font: inherit; font-weight: 600; font-size: .95rem; color: var(--fg);
-  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px; cursor: pointer;
-}
+.btn { position: relative; font: inherit; font-weight: 600; font-size: .95rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px; cursor: pointer; }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .btn.sm { font-size: .84rem; padding: 7px 11px; }
 .btn.danger { color: var(--bad); }
-.badge {
-  position: absolute; top: -8px; inset-inline-start: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
-  background: var(--fg); color: var(--bg); font-family: var(--font-num); font-size: .78rem; line-height: 22px; text-align: center;
-}
+.badge { position: absolute; top: -8px; inset-inline-start: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--fg); color: var(--bg); font-family: var(--font-num); font-size: .78rem; line-height: 22px; text-align: center; }
 .rules { font-size: .8rem; color: var(--muted); line-height: 1.7; }
 .form { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .form label { font-size: .8rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-.form input, .form select {
-  font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 8px; padding: 10px; min-width: 0; width: 100%;
-}
+.form input, .form select { font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; width: 100%; }
 .form input:focus-visible, .form select:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.seg button {
-  font: inherit; font-size: .84rem; font-weight: 600; padding: 8px 10px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer;
-}
-.seg button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  color: var(--fg); border-color: var(--accent);
-}
+.seg button { font: inherit; font-size: .84rem; font-weight: 600; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--fg); border-color: var(--accent); }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.presets button {
-  font: inherit; font-size: .8rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 999px; padding: 5px 10px; cursor: pointer;
-}
+.presets button { font: inherit; font-size: .8rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; cursor: pointer; }
 .list { display: flex; flex-direction: column; gap: 10px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -147,15 +92,9 @@ h2 { margin: 0; font-size: 1rem; }
 .card .row { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; }
 .card .row .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .card .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.settle-box {
-  display: flex; flex-direction: column; gap: 8px; padding: 10px;
-  border: 1px dashed var(--line); border-radius: 8px; background: var(--bg);
-}
+.settle-box { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--bg); }
 .settle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .84rem; }
-.settle-row select, .settle-row input {
-  font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
-}
+.settle-row select, .settle-row input { font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 .pill { font-size: .75rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
 .pill.good { color: var(--good); border-color: var(--good); }
 .pill.warn { color: var(--hint); border-color: var(--hint); }
@@ -165,16 +104,8 @@ h2 { margin: 0; font-size: 1rem; }
 .balances div { font-size: .8rem; color: var(--muted); }
 .balances b { display: block; font-family: var(--font-num); font-size: 1.3rem; color: var(--fg); font-variant-numeric: tabular-nums; }
 .winner { font-size: .85rem; color: var(--good); font-weight: 600; }
-.ver-footer {
-  margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line);
-  display: flex; justify-content: space-between; align-items: center;
-  font-family: var(--font-num); font-size: .76rem; color: var(--muted);
-}
-.copy-btn {
-  font: inherit; font-size: .8rem; background: var(--bg); border: 1px solid var(--line);
-  border-radius: 6px; padding: 4px 10px; cursor: pointer; color: var(--fg);
-  margin-inline-start: 6px;
-}
+.ver-footer { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-num); font-size: .76rem; color: var(--muted); }
+.copy-btn { font: inherit; font-size: .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; color: var(--fg); margin-inline-start: 6px; }
 .copy-btn:active { background: var(--accent); color: var(--accent-fg); }
 @media (prefers-reduced-motion: reduce) { .cell.hint, .cell.bad { animation: none; } }
 </style>
@@ -302,7 +233,7 @@ h2 { margin: 0; font-size: 1rem; }
   var db = null, myId = null, myName = "", online = false, canWrite = true, renderToken = 0, loadedCount = 0;
   var names = {};
   var data = { ledger: [], favors: [], challenges: [], results: [], players: [] };
-  var firebaseUid = null; // uid من Firebase Anonymous Auth
+  var firebaseUid = null;
 
   var PROGRESS_KEY = "tenpair-progress-v1";
   var PLAYER_KEY = "tenpair-player-v2";
@@ -417,12 +348,10 @@ h2 { margin: 0; font-size: 1rem; }
     }
   }
 
-  // دالة لنسخ النص للحافظة
   function copyToClipboard(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text);
     }
-    // fallback للمتصفحات القديمة
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.style.position = "fixed";
@@ -441,7 +370,6 @@ h2 { margin: 0; font-size: 1rem; }
       $("who-input").focus();
       return;
     }
-    // استخدام uid من Firebase لو موجود، وإلا نعمل واحد مؤقت
     var pid = firebaseUid || myId || ("u_" + Math.random().toString(36).slice(2, 10));
 
     myId = pid;
@@ -531,4 +459,541 @@ h2 { margin: 0; font-size: 1rem; }
     hintBusy = true;
     try {
       if (online && myId) {
-        await db.collection("ledger").add({ uid
+        await db.collection("ledger").add({ uid: myId, delta: -1, reason: "hint", at: Date.now() });
+      } else {
+        localHints--;
+      }
+      hintsUsed++; hintPair = m; sel = null;
+      saveProgress();
+    } catch (e) {
+      setMsg("ما قدرتش أخصم التلميحة، جرب تاني.");
+    } finally {
+      hintBusy = false;
+      renderGame();
+    }
+  }
+
+  function pick(i) {
+    if (over || g[i] === null) return;
+    hintPair = null;
+    if (sel === null) { sel = i; renderGame(); return; }
+    if (sel === i) { sel = null; renderGame(); return; }
+    if (ok(g[sel], g[i]) && canLink(sel, i)) {
+      g[sel] = null; g[i] = null; sel = null;
+      score += 10;
+      score += clearRows() * 30;
+      saveProgress();
+      renderGame();
+    } else {
+      sel = i; renderGame();
+      var node = $("board").children[i];
+      if (node) node.classList.add("bad");
+    }
+  }
+
+  function rank(r) { return r.cleared ? [1, -(r.adds + r.hints), r.score] : [0, -r.left, r.score]; }
+  function cmp(a, b) {
+    var x = rank(a), y = rank(b);
+    for (var i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] - y[i]; }
+    return 0;
+  }
+  function submitResult(left) {
+    if (!online || !myId || mode.type !== "challenge" || submitted || !canWrite) return;
+    submitted = true;
+    saveProgress();
+    var res = { cid: mode.id, uid: myId, cleared: left === 0, score: score, adds: MAX_ADDS - adds, hints: hintsUsed, left: left, at: Date.now() };
+    var ref = db.doc("results/" + mode.id + "_" + myId);
+    ref.get().then(function (s) {
+      if (s.exists && cmp(res, s.data()) <= 0) return null;
+      return ref.set(res);
+    }).catch(function () { setMsg("النتيجة ما اتسجلتش، جرب تاني."); });
+  }
+
+  function renderGame() {
+    if (!Array.isArray(g) || !g.length) {
+      newGame({ type: "free" });
+      return;
+    }
+    var active = g.filter(function (v) { return v !== null; });
+    var html = "", total = Math.ceil(g.length / W) * W, i;
+    for (i = 0; i < total; i++) {
+      var v = i < g.length ? g[i] : null;
+      var cls = "cell" + (v === null ? " empty" : "");
+      if (sel === i) cls += " sel";
+      if (hintPair && (hintPair[0] === i || hintPair[1] === i)) cls += " hint";
+      html += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (v === null ? ' tabindex="-1" aria-label="فاضية"' : "") + ">" + (v === null ? "" : v) + "</button>";
+    }
+    $("board").innerHTML = html;
+
+    var dh = "";
+    for (var d = 1; d <= 9; d++) dh += "<span" + (active.indexOf(d) === -1 ? ' class="done"' : "") + ">" + d + "</span>";
+    $("digits").innerHTML = dh;
+
+    $("score").textContent = score;
+    if (score > best) { best = score; try { localStorage.setItem("tenpair-best", String(best)); } catch (e) {} }
+    $("best").textContent = best;
+    $("addn").textContent = adds;
+    $("hintn").textContent = hintsAvail();
+    $("walletn").textContent = hintsAvail();
+
+    if (mode.type === "challenge") {
+      $("modetxt").textContent = "";
+      var s = h("strong", { text: "تحدي: " + mode.title });
+      $("modetxt").appendChild(s);
+      $("modetxt").appendChild(document.createTextNode(" · كود " + mode.seed));
+      $("free").hidden = false;
+    } else {
+      $("modetxt").textContent = "لعبة حرة";
+      $("free").hidden = true;
+    }
+
+    var move = active.length ? findMove() : null;
+    var msg = "", cls2 = "status";
+    if (!active.length) {
+      over = true; cls2 += " win"; msg = "فضيت اللوحة كلها 🎉 نتيجتك " + score;
+      saveProgress();
+    } else if (!move && adds <= 0) {
+      over = true; cls2 += " lose"; msg = "مفيش حركات وخلصت الإضافات. باقي " + active.length + " رقم.";
+      saveProgress();
+    } else if (!move) {
+      msg = "مفيش حركات متاحة. اضغط إضافة أرقام.";
+    } else {
+      msg = "الأرقام المتبقية: " + active.length;
+    }
+    if (over && mode.type === "challenge" && online) msg += " · النتيجة اتسجلت في التحدي.";
+    $("status").className = cls2; $("status").textContent = msg;
+    $("add").disabled = over || adds <= 0;
+    $("hint").disabled = over || hintsAvail() <= 0 || !move || hintBusy;
+    if (over && !submitted) submitResult(active.length);
+  }
+
+  function showTab(name) {
+    ["game", "chal", "fav"].forEach(function (n) {
+      $("p-" + n).hidden = n !== name;
+      $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
+    });
+  }
+
+  function getPartnerId(creatorId) {
+    var found = null;
+    data.players.forEach(function (p) {
+      if (p.id && p.id !== creatorId && !found) found = p.id;
+    });
+    if (found) return found;
+    data.favors.forEach(function (f) {
+      if (f.by && f.by !== creatorId && !found) found = f.by;
+      if (f.acceptedBy && f.acceptedBy !== creatorId && !found) found = f.acceptedBy;
+    });
+    return found || null;
+  }
+
+  function getHintRecipientId(f) {
+    return f.acceptedBy || getPartnerId(f.by) || null;
+  }
+
+  function syncDirectionUI() {
+    var isReq = offerDir === "request_for_me";
+    $("dir-request").setAttribute("aria-pressed", isReq ? "true" : "false");
+    $("dir-offer").setAttribute("aria-pressed", !isReq ? "true" : "false");
+    $("f-title-lbl").textContent = isReq ? "الخدمة اللي تتعمل ليا" : "الخدمة اللي هعملها للطرف الآخر";
+    $("f-reward-lbl").textContent = isReq ? "التلميحات اللي هاخدها مقابل الخدمة" : "التلميحات اللي هديها للطرف الآخر مقابل الخدمة";
+    $("f-go").textContent = isReq ? "إرسال طلب التلميحات" : "إرسال عرض الخدمة";
+  }
+
+  function renderLists() {
+    var tok = ++renderToken;
+    data.players.forEach(function (p) {
+      if (p.id && p.name) names[p.id] = p.name;
+    });
+    if (tok !== renderToken) return;
+    syncPlayerUI();
+    drawChallenges();
+    drawFavors();
+    $("walletn").textContent = hintsAvail();
+    $("hintn").textContent = hintsAvail();
+    if (g && g.length) $("hint").disabled = over || hintsAvail() <= 0 || hintBusy || !findMove();
+  }
+
+  function offNote(id) {
+    var el = $(id);
+    if (!online) {
+      el.hidden = false;
+      el.textContent = "المزامنة غير متاحة دلوقتي، لكن تقدر تلعب وتستخدم التلميحات محلياً.";
+    } else if (!myId || !myName) {
+      el.hidden = false;
+      el.textContent = "اكتب اسمك الأول في الخانة اللي فوق ('أنت مين؟') عشان التحديات والخدمات والرصيد يتسجلوا باسمك.";
+    } else {
+      el.hidden = true;
+    }
+  }
+
+  function drawChallenges() {
+    offNote("chal-off");
+    var box = $("chal-list");
+    box.textContent = "";
+    var list = data.challenges.slice().sort(byTime);
+    if (!list.length) {
+      box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش تحديات. ضيف أول تحدي فوق. الاتنين هيلعبوا نفس اللوحة بالظبط، واللي يفضيها بإضافات وتلميحات أقل يكسب." }));
+      return;
+    }
+    list.forEach(function (c) {
+      var res = data.results.filter(function (r) { return r.cid === c.id; }).sort(function (a, b) { return cmp(b, a); });
+      var rows = res.map(function (r) {
+        var t = r.cleared
+          ? "فضّى اللوحة بـ " + r.adds + " إضافات" + (r.hints ? " و" + r.hints + " تلميح" : "")
+          : "باقي " + r.left + " رقم";
+        return h("div", { class: "row" }, [h("span", { text: nameOf(r.uid) + ": " + t }), h("span", { class: "num", text: String(r.score) })]);
+      });
+      var verdict = null;
+      if (res.length >= 2) {
+        if (cmp(res[0], res[1]) === 0) verdict = "تعادل!";
+        else verdict = "الفايز: " + nameOf(res[0].uid) + (c.stake ? " · الخسران: " + c.stake : "");
+      }
+      var mine = res.filter(function (r) { return r.uid === myId; })[0];
+      var btns = [
+        h("button", { class: "btn sm primary", type: "button", text: mine ? "العب تاني" : "العب التحدي", onclick: function () { playChallenge(c); } })
+      ];
+      if (myId && c.by === myId && canWrite) {
+        btns.push(h("button", { class: "btn sm danger", type: "button", text: "امسح", onclick: function () { removeChallenge(c); } }));
+      }
+      var copyBtn = h("button", { class: "copy-btn", type: "button", text: "نسخ الكود", onclick: function (e) {
+        e.stopPropagation();
+        copyToClipboard(String(c.seed)).then(function(){
+          setMsg("تم نسخ كود اللوحة: " + c.seed);
+        });
+      }});
+      
+      box.appendChild(h("div", { class: "card" }, [
+        h("div", { class: "top" }, [
+          h("span", { class: "title", text: c.title }), 
+          h("span", { class: "pill", text: "كود " + c.seed }, [copyBtn])
+        ]),
+        c.stake ? h("div", { class: "meta", text: "الخسران: " + c.stake }) : null,
+        h("div", { class: "meta", text: "من " + nameOf(c.by) })
+      ].concat(rows, [verdict ? h("div", { class: "winner", text: verdict }) : null, h("div", { class: "btns" }, btns)])));
+    });
+  }
+
+  function drawFavors() {
+    offNote("fav-off");
+    var bal = $("balances");
+    bal.textContent = "";
+    var ids = {};
+    if (myId) ids[myId] = 1;
+    data.players.forEach(function (p) { if (p.id) ids[p.id] = 1; });
+    data.ledger.forEach(function (l) { if (l.uid) ids[l.uid] = 1; });
+    Object.keys(ids).forEach(function (id) {
+      bal.appendChild(h("div", {}, [nameOf(id) + " (تلميحات)", h("b", { text: String(balance(id)) })]));
+    });
+
+    var box = $("fav-list");
+    box.textContent = "";
+    var active = data.favors.filter(function (f) { return f.status !== "done" && f.status !== "rejected"; }).sort(byTime);
+    var history = data.favors.filter(function (f) { return f.status === "done" || f.status === "rejected"; }).sort(byTime).slice(0, 10);
+
+    if (!active.length && !history.length) {
+      box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش اتفاقات خدمات وتلميحات. اختار من الفورم فوق: تطلب تلميحات مقابل خدمة ليك، أو تعرض خدمة مقابل تلميحات للطرف الآخر." }));
+      return;
+    }
+    active.forEach(function (f) { box.appendChild(favCard(f)); });
+    if (history.length) {
+      box.appendChild(h("h2", { text: "السجل" }));
+      history.forEach(function (f) { box.appendChild(favCard(f)); });
+    }
+  }
+
+  function favCard(f) {
+    var isCreator = !!(myId && f.by === myId);
+    var dir = f.direction || "request_for_me";
+    var recipientId = getHintRecipientId(f);
+    var proposedHints = Number(f.reward) || 1;
+    var finalHints = (typeof f.finalReward === "number") ? f.finalReward : proposedHints;
+
+    var pillText = "مستني موافقة الطرف الآخر", pillCls = "pill warn";
+    if (f.status === "accepted") {
+      pillText = "تمت الموافقة · راجع للقرار";
+      pillCls = "pill warn";
+    } else if (f.status === "done") {
+      if (f.outcome === "not_done") {
+        pillText = "لم تُنفّذ (0 تلميحات)";
+        pillCls = "pill bad";
+      } else if (f.outcome === "different") {
+        pillText = "تمت بشكل مختلف (" + finalHints + " تلميح)";
+        pillCls = "pill good";
+      } else {
+        pillText = "تمت (" + finalHints + " تلميح)";
+        pillCls = "pill good";
+      }
+    } else if (f.status === "rejected") {
+      pillText = "مرفوضة";
+      pillCls = "pill bad";
+    }
+
+    var dirDesc = dir === "request_for_me"
+      ? "طلب من " + nameOf(f.by) + ": تلميحات مقابل خدمة تتعمل له"
+      : "عرض من " + nameOf(f.by) + ": خدمة يعملها هو مقابل تلميحات للطرف الآخر";
+
+    var meta = dirDesc + (f.acceptedBy ? " · وافق: " + nameOf(f.acceptedBy) : "");
+    var hintLine = (f.status === "done")
+      ? ("التلميحات الممنوحة: " + finalHints + (recipientId ? " ← لـ " + nameOf(recipientId) : ""))
+      : ("المقترح: " + proposedHints + " تلميح");
+
+    var kids = [
+      h("div", { class: "top" }, [h("span", { class: "title", text: f.title }), h("span", { class: pillCls, text: pillText })]),
+      h("div", { class: "meta", text: meta }),
+      h("div", { class: "row" }, [h("span", { class: "meta", text: hintLine }), h("span", { class: "num", text: (f.status === "done" ? finalHints : proposedHints) + " تلميح" })])
+    ];
+
+    var btns = [];
+    if (canWrite && online && myId) {
+      if (f.status === "proposed" && !isCreator) {
+        btns.push(h("button", { class: "btn sm primary", type: "button", text: "أوافق", onclick: function () { respondFavor(f, true); } }));
+        btns.push(h("button", { class: "btn sm danger", type: "button", text: "أرفض", onclick: function () { respondFavor(f, false); } }));
+      }
+      if (isCreator && f.status !== "done") {
+        btns.push(h("button", { class: "btn sm danger", type: "button", text: "حذف", onclick: function () { removeFavor(f); } }));
+      }
+    }
+    if (btns.length) kids.push(h("div", { class: "btns" }, btns));
+
+    if (canWrite && online && myId && isCreator && f.status === "accepted") {
+      var outcomeSel = h("select", { "aria-label": "حالة التنفيذ" }, [
+        h("option", { value: "done_exact", text: "اتعملت فعلاً (نفس التلميحات: " + proposedHints + ")" }),
+        h("option", { value: "different", text: "اتعملت بشكل مختلف (أحسن أو أوحش - حدد التلميحات)" }),
+        h("option", { value: "not_done", text: "متعملتش خالص (0 تلميحات)" })
+      ]);
+      var customHintsInput = h("input", {
+        type: "number", min: "0", max: "20", value: String(proposedHints), style: "width:84px", "aria-label": "عدد التلميحات"
+      });
+      var hintsWrap = h("span", { class: "settle-row" }, [h("span", { text: "التلميحات:" }), customHintsInput]);
+
+      outcomeSel.addEventListener("change", function () {
+        if (outcomeSel.value === "not_done") {
+          customHintsInput.value = "0"; hintsWrap.style.display = "none";
+        } else if (outcomeSel.value === "done_exact") {
+          customHintsInput.value = String(proposedHints); hintsWrap.style.display = "flex";
+        } else {
+          hintsWrap.style.display = "flex"; customHintsInput.focus();
+        }
+      });
+
+      var confirmBtn = h("button", {
+        class: "btn sm primary", type: "button", text: "تأكيد القرار",
+        onclick: function () {
+          var chosenOutcome = outcomeSel.value;
+          var amt = parseInt(customHintsInput.value, 10);
+          if (isNaN(amt) || amt < 0) amt = 0;
+          if (chosenOutcome === "not_done") amt = 0;
+          if (chosenOutcome === "done_exact") amt = proposedHints;
+          settleFavor(f, chosenOutcome, amt);
+        }
+      });
+
+      kids.push(h("div", { class: "settle-box" }, [
+        h("div", { class: "meta", text: "الطرف الآخر وافق. بعد التنفيذ، إيه اللي حصل وهدي تلميحات قد إيه؟" }),
+        h("div", { class: "settle-row" }, [outcomeSel]),
+        h("div", { class: "settle-row" }, [hintsWrap, confirmBtn])
+      ]));
+    }
+
+    return h("div", { class: "card" }, kids);
+  }
+
+  async function guarded(fn) {
+    if (!online || !canWrite) { setMsg("المزامنة غير متاحة دلوقتي."); return false; }
+    if (!myId || !myName) {
+      setMsg("اكتب اسمك الأول في خانة 'أنت مين؟' اللي فوق.");
+      showTab("fav");
+      $("who-input").focus();
+      return false;
+    }
+    try { await fn(); return true; } catch (e) { setMsg("حصلت مشكلة في الحفظ، جرب تاني."); return false; }
+  }
+
+  function addFavor(title, reward, direction) {
+    return guarded(function () {
+      return db.collection("favors").add({
+        title: title, reward: reward, direction: direction, by: myId, byName: myName, status: "proposed", at: Date.now()
+      });
+    });
+  }
+
+  function respondFavor(f, accept) {
+    return guarded(function () {
+      if (accept) {
+        return db.doc("favors/" + f.id).update({
+          status: "accepted", acceptedBy: myId, acceptedByName: myName, acceptedAt: Date.now()
+        });
+      }
+      return db.doc("favors/" + f.id).update({
+        status: "rejected", rejectedBy: myId, rejectedAt: Date.now()
+      });
+    });
+  }
+
+  function settleFavor(f, outcome, hintsAmount) {
+    return guarded(async function () {
+      var targetId = getHintRecipientId(f);
+      if (hintsAmount > 0 && targetId) {
+        await db.doc("ledger/favor_" + f.id).set({
+          uid: targetId, delta: hintsAmount, reason: "favor_" + outcome, ref: f.id, at: Date.now()
+        });
+      }
+      await db.doc("favors/" + f.id).update({
+        status: "done", outcome: outcome, finalReward: hintsAmount, recipientId: targetId || null, settledAt: Date.now()
+      });
+    });
+  }
+
+  function removeFavor(f) { return guarded(function () { return db.doc("favors/" + f.id).delete(); }); }
+  function removeChallenge(c) { return guarded(function () { return db.doc("challenges/" + c.id).delete(); }); }
+  function playChallenge(c) {
+    showTab("game");
+    newGame({ type: "challenge", id: c.id, title: c.title, seed: Number(c.seed) || 1 });
+    window.scrollTo(0, 0);
+  }
+
+  $("who-save").addEventListener("click", savePlayerIdentity);
+  $("who-edit").addEventListener("click", function () {
+    editingIdentity = true;
+    syncPlayerUI();
+    $("who-input").focus();
+  });
+  $("who-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); savePlayerIdentity(); }
+  });
+
+  $("dir-request").addEventListener("click", function () { offerDir = "request_for_me"; syncDirectionUI(); });
+  $("dir-offer").addEventListener("click", function () { offerDir = "offer_for_other"; syncDirectionUI(); });
+
+  $("board").addEventListener("click", function (e) {
+    var b = e.target.closest(".cell");
+    if (b) pick(parseInt(b.getAttribute("data-i"), 10));
+  });
+  $("add").addEventListener("click", addNumbers);
+  $("hint").addEventListener("click", useHint);
+  $("new").addEventListener("click", function () { newGame(); });
+  $("free").addEventListener("click", function () { newGame({ type: "free" }); });
+  $("wallet").addEventListener("click", function () { showTab("fav"); });
+  $("t-game").addEventListener("click", function () { showTab("game"); });
+  $("t-chal").addEventListener("click", function () { showTab("chal"); });
+  $("t-fav").addEventListener("click", function () { showTab("fav"); });
+
+  ["غسل المواعين", "تحضير العشا", "مساج 10 دقايق", "ترتيب الأوضة", "عمل شاي أو قهوة"].forEach(function (t) {
+    $("presets").appendChild(h("button", { type: "button", text: t, onclick: function () { $("f-title").value = t; $("f-title").focus(); } }));
+  });
+
+  $("fav-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("f-title").value.trim();
+    if (!title) { setMsg("اكتب الخدمة الأول."); return; }
+    var reward = parseInt($("f-reward").value, 10) || 1;
+    addFavor(title, reward, offerDir).then(function (okSave) {
+      if (okSave) $("f-title").value = "";
+    });
+  });
+
+  $("chal-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("c-title").value.trim();
+    if (!title) { setMsg("اكتب اسم التحدي."); return; }
+    var seed = parseInt($("c-seed").value, 10);
+    if (!(seed > 0)) seed = 100000 + Math.floor(Math.random() * 900000);
+    var stake = $("c-stake").value.trim();
+    guarded(function () {
+      return db.collection("challenges").add({ title: title, stake: stake, seed: seed, by: myId, at: Date.now() });
+    }).then(function (okSave) {
+      if (okSave) { $("c-title").value = ""; $("c-stake").value = ""; $("c-seed").value = ""; }
+    });
+  });
+
+  try {
+    syncPlayerUI();
+    syncDirectionUI();
+    if (!loadProgress()) {
+      newGame({ type: "free" });
+    } else {
+      renderGame();
+    }
+    drawChallenges();
+    drawFavors();
+  } catch (err) {
+    newGame({ type: "free" });
+  }
+
+  function subscribe(name) {
+    try {
+      db.collection(name).onSnapshot(function (s) {
+        data[name] = s.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
+        loadedCount++;
+        online = true;
+        if ($("sync-state")) $("sync-state").textContent = "· متصل ومزامن";
+        renderLists();
+      }, function (err) {
+        online = false;
+        if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+        setMsg("تعذّر الاتصال بقاعدة البيانات: " + (err && err.code ? err.code : "تحقق من Rules"));
+        renderLists();
+      });
+    } catch (e) {}
+  }
+
+  function loadScript(src, cb) {
+    var sc = document.createElement("script");
+    sc.src = src;
+    sc.async = true;
+    sc.onload = function () { cb(null); };
+    sc.onerror = function () { cb(new Error("blocked")); };
+    document.body.appendChild(sc);
+  }
+
+  if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+  
+  // تحميل Firebase App
+  loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", function (e1) {
+    if (e1 || !window.firebase) return;
+    // تحميل Firebase Auth
+    loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js", function (eAuth) {
+      if (eAuth || !window.firebase || !window.firebase.auth) return;
+      // تحميل Firebase Firestore
+      loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js", function (e2) {
+        if (e2 || !window.firebase || !window.firebase.firestore) return;
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+
+          // تسجيل الدخول المجهول (Anonymous Auth)
+          firebase.auth().signInAnonymously().then(function (cred) {
+            firebaseUid = cred.user.uid;
+            
+            // لو مفيش اسم متسجل، نستخدم الـ uid الجديد
+            if (!myId) myId = firebaseUid;
+
+            if (myName) {
+              names[myId] = myName;
+              db.doc("players/" + myId).set({ name: myName, updatedAt: Date.now() }, { merge: true }).catch(function(){});
+            }
+
+            if ($("sync-state")) $("sync-state").textContent = "· متصل ومزامن";
+            
+            ["players", "ledger", "favors", "challenges", "results"].forEach(subscribe);
+            renderLists();
+          }).catch(function(authErr) {
+            console.error("Auth error:", authErr);
+            setMsg("فشل تسجيل الدخول المجهول. اللعبة هتشتغل محلياً.");
+            online = false;
+            if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+            renderLists();
+          });
+
+        } catch (initErr) {
+          console.error("Firebase init error:", initErr);
+          setMsg("مشكلة في تهيئة Firebase.");
+        }
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
