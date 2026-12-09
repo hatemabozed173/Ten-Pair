@@ -92,8 +92,9 @@
     }
     .msg {
       min-height: 1.2em;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #B46900;
+      line-height: 1.45;
     }
     .page {
       display: flex;
@@ -171,15 +172,14 @@
     .board {
       direction: ltr;
       display: grid;
-      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-columns: repeat(9, 1fr);
       background: #FFFFFF;
       border: 1px solid #C6CFD8;
       border-radius: 8px;
       overflow: hidden;
     }
     .cell {
-      aspect-ratio: 1 / 1;
-      min-height: 36px;
+      height: 44px;
       padding: 0;
       margin: 0;
       border: 0;
@@ -187,12 +187,10 @@
       border-bottom: 1px solid #DCE2E8;
       background: #FFFFFF;
       color: #14202B;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 700;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      line-height: 44px;
+      text-align: center;
       cursor: pointer;
     }
     .cell:nth-child(9n) { border-right: 0; }
@@ -559,7 +557,7 @@
 
     <footer class="ver-footer">
       <span>Ten Pair</span>
-      <span>v2.8</span>
+      <span>v2.9</span>
     </footer>
   </div>
 
@@ -616,11 +614,11 @@
       var names = {};
       var data = { ledger: [], favors: [], challenges: [], results: [], players: [] };
 
-      var LAST_DIFF_KEY = "tenpair-last-diff-v3";
-      var DIFF_KEY_PREFIX = "tenpair-game-v3-";
+      var LAST_DIFF_KEY = "tenpair-last-diff-v4";
+      var DIFF_KEY_PREFIX = "tenpair-game-v4-";
       var PLAYER_KEY = "tenpair-player-v2";
 
-      try { best = parseInt(localStorage.getItem("tenpair-best-v3"), 10) || 0; } catch (e) {}
+      try { best = parseInt(localStorage.getItem("tenpair-best-v4"), 10) || 0; } catch (e) {}
       try {
         var sd = localStorage.getItem(LAST_DIFF_KEY);
         if (sd && DIFF_LABELS[sd]) difficulty = sd;
@@ -654,7 +652,7 @@
       function setMsg(text) {
         $("msg").textContent = text || "";
         clearTimeout(msgTimer);
-        if (text) msgTimer = setTimeout(function () { $("msg").textContent = ""; }, 5000);
+        if (text) msgTimer = setTimeout(function () { $("msg").textContent = ""; }, 7000);
       }
 
       var hypeTimer = null;
@@ -994,15 +992,20 @@
         }
 
         var totalCells = Math.ceil(g.length / W) * W;
-        var boardHtml = "";
+        var boardNode = $("board");
+        boardNode.textContent = "";
         for (var i = 0; i < totalCells; i++) {
           var val = i < g.length ? g[i] : null;
           var cls = "cell" + (val === null ? " empty" : "");
           if (sel === i) cls += " sel";
           if (hintPair && (hintPair[0] === i || hintPair[1] === i)) cls += " hint";
-          boardHtml += '<button type="button" class="' + cls + '" data-i="' + i + '">' + (val === null ? "" : val) + "</button>";
+          var btnCell = document.createElement("button");
+          btnCell.type = "button";
+          btnCell.className = cls;
+          btnCell.setAttribute("data-i", String(i));
+          btnCell.textContent = val === null ? "" : String(val);
+          boardNode.appendChild(btnCell);
         }
-        $("board").innerHTML = boardHtml;
 
         var digHtml = "";
         for (var d = 1; d <= 9; d++) {
@@ -1014,7 +1017,7 @@
         $("score").textContent = score;
         if (score > best) {
           best = score;
-          try { localStorage.setItem("tenpair-best-v3", String(best)); } catch (e) {}
+          try { localStorage.setItem("tenpair-best-v4", String(best)); } catch (e) {}
         }
         $("best").textContent = best;
         $("addn").textContent = adds;
@@ -1032,11 +1035,7 @@
 
         var move = active.length ? findMove() : null;
         var needAdd = !over && active.length > 0 && !move && adds > 0;
-        if (needAdd) {
-          $("add").className = "btn primary highlight-add";
-        } else {
-          $("add").className = "btn primary";
-        }
+        $("add").className = needAdd ? "btn primary highlight-add" : "btn primary";
 
         var statusText = "";
         var statusClass = "status";
@@ -1090,231 +1089,4 @@
         if (!DIFF_LABELS[newDiff] || newDiff === difficulty) return;
         saveGameState();
         difficulty = newDiff;
-        try { localStorage.setItem(LAST_DIFF_KEY, difficulty); } catch (e) {}
-        if (!loadGameState(difficulty)) {
-          newGame({ type: "free" });
-        } else {
-          renderGame();
-        }
-      }
-
-      function syncPlayerUI() {
-        var ready = !!(myId && myName);
-        if (ready && !editingIdentity) {
-          $("who-intro").textContent = "أنت:";
-          $("who-label").hidden = false;
-          $("who-label").textContent = myName;
-          $("who-input").hidden = true;
-          $("who-save").hidden = true;
-          $("who-edit").hidden = false;
-        } else {
-          $("who-intro").textContent = ready ? "تغيير اسمك:" : "أنت مين؟ اكتب اسمك:";
-          $("who-label").hidden = true;
-          $("who-input").hidden = false;
-          $("who-input").value = myName || "";
-          $("who-save").hidden = false;
-          $("who-edit").hidden = !ready;
-        }
-      }
-
-      async function saveName() {
-        var val = $("who-input").value.trim();
-        if (!val) {
-          setMsg("اكتب اسمك الأول.");
-          $("who-input").focus();
-          return;
-        }
-        var pid = myId || ("u_" + Math.random().toString(36).slice(2, 9));
-        myId = pid;
-        myName = val;
-        names[pid] = val;
-        editingIdentity = false;
-        try { localStorage.setItem(PLAYER_KEY, JSON.stringify({ id: pid, name: val })); } catch (e) {}
-        syncPlayerUI();
-        renderLists();
-        setMsg("تم حفظ اسمك: " + val);
-        if (online && db) {
-          try { await db.doc("players/" + pid).set({ name: val, updatedAt: Date.now() }, { merge: true }); } catch (e) {}
-        }
-      }
-
-      function showTab(tabName) {
-        var namesList = ["game", "chal", "fav"];
-        for (var i = 0; i < namesList.length; i++) {
-          var n = namesList[i];
-          $("p-" + n).hidden = n !== tabName;
-          $("t-" + n).setAttribute("aria-selected", n === tabName ? "true" : "false");
-        }
-      }
-
-      function syncFavDirectionUI() {
-        var isReq = offerDir === "request_for_me";
-        $("dir-request").setAttribute("aria-pressed", isReq ? "true" : "false");
-        $("dir-offer").setAttribute("aria-pressed", !isReq ? "true" : "false");
-        $("f-title-lbl").firstChild.textContent = isReq ? "الخدمة المطلوبة " : "الخدمة المعروضة ";
-        $("f-reward-lbl").firstChild.textContent = isReq ? "عدد التلميحات المقابلة " : "عدد التلميحات المعروضة ";
-        $("f-go").textContent = isReq ? "إرسال طلب خدمة" : "إرسال عرض خدمة";
-      }
-
-      function getPartnerId(creatorId) {
-        for (var i = 0; i < data.players.length; i++) {
-          if (data.players[i].id && data.players[i].id !== creatorId) return data.players[i].id;
-        }
-        for (var j = 0; j < data.favors.length; j++) {
-          var f = data.favors[j];
-          if (f.by && f.by !== creatorId) return f.by;
-          if (f.acceptedBy && f.acceptedBy !== creatorId) return f.acceptedBy;
-        }
-        return null;
-      }
-
-      function getRecipientId(f) {
-        return f.acceptedBy || getPartnerId(f.by) || null;
-      }
-
-      function renderLists() {
-        for (var i = 0; i < data.players.length; i++) {
-          if (data.players[i].id && data.players[i].name) {
-            names[data.players[i].id] = data.players[i].name;
-          }
-        }
-        syncPlayerUI();
-        drawChallenges();
-        drawFavors();
-        $("walletn").textContent = hintsAvail();
-        $("hintn").textContent = hintsAvail();
-        $("hint").disabled = over || hintsAvail() <= 0 || hintBusy || !findMove();
-      }
-
-      function updateOffNote(id) {
-        var box = $(id);
-        if (!online) {
-          box.hidden = false;
-          box.textContent = "المزامنة غير متاحة دلوقتي، لكن تقدر تلعب وتستخدم التلميحات محلياً.";
-        } else if (!myId || !myName) {
-          box.hidden = false;
-          box.textContent = "اكتب اسمك في خانة 'أنت مين؟' عشان التحديات والخدمات والرصيد يتسجلوا باسمك.";
-        } else {
-          box.hidden = true;
-        }
-      }
-
-      function drawChallenges() {
-        updateOffNote("chal-off");
-        var listBox = $("chal-list");
-        listBox.textContent = "";
-        var items = data.challenges.slice().sort(byTime);
-        if (!items.length) {
-          listBox.appendChild(el("div", { class: "empty-note", text: "لسه مفيش تحديات. ضيف أول تحدي فوق." }));
-          return;
-        }
-        items.forEach(function (c) {
-          var res = data.results.filter(function (r) { return r.cid === c.id; }).sort(function (a, b) { return cmpResult(b, a); });
-          var rows = res.map(function (r) {
-            var desc = r.cleared
-              ? ("فضّى اللوحة بـ " + r.adds + " إضافات" + (r.hints ? " و" + r.hints + " تلميح" : ""))
-              : ("باقي " + r.left + " رقم");
-            return el("div", { class: "row" }, [
-              el("span", { text: nameOf(r.uid) + ": " + desc }),
-              el("strong", { text: String(r.score) })
-            ]);
-          });
-          var verdict = null;
-          if (res.length >= 2) {
-            if (cmpResult(res[0], res[1]) === 0) verdict = "تعادل!";
-            else verdict = "الفايز: " + nameOf(res[0].uid) + (c.stake ? " · الخسران: " + c.stake : "");
-          }
-          var mine = res.filter(function (r) { return r.uid === myId; })[0];
-          var btns = [
-            el("button", {
-              class: "btn sm primary",
-              type: "button",
-              text: mine ? "العب تاني" : "العب التحدي",
-              onclick: function () {
-                showTab("game");
-                newGame({ type: "challenge", id: c.id, title: c.title, seed: Number(c.seed) || 1 });
-              }
-            })
-          ];
-          if (myId && c.by === myId) {
-            btns.push(el("button", {
-              class: "btn sm danger",
-              type: "button",
-              text: "امسح",
-              onclick: function () {
-                guardedAction(function () { return db.doc("challenges/" + c.id).delete(); });
-              }
-            }));
-          }
-          listBox.appendChild(el("div", { class: "card" }, [
-            el("div", { class: "top" }, [el("span", { class: "title", text: c.title }), el("span", { class: "pill", text: "كود " + c.seed })]),
-            c.stake ? el("div", { class: "meta", text: "الخسران: " + c.stake }) : null,
-            el("div", { class: "meta", text: "من " + nameOf(c.by) })
-          ].concat(rows, [
-            verdict ? el("div", { class: "winner", text: verdict }) : null,
-            el("div", { class: "btns" }, btns)
-          ])));
-        });
-      }
-
-      function drawFavors() {
-        updateOffNote("fav-off");
-        var box = $("fav-list");
-        box.textContent = "";
-        var active = data.favors.filter(function (f) { return f.status !== "done" && f.status !== "rejected"; }).sort(byTime);
-        var history = data.favors.filter(function (f) { return f.status === "done" || f.status === "rejected"; }).sort(byTime).slice(0, 10);
-
-        if (!active.length && !history.length) {
-          box.appendChild(el("div", { class: "empty-note", text: "لسه مفيش خدمات. اختار 'اطلب خدمة' أو 'اعرض خدمة' فوق." }));
-          return;
-        }
-        active.forEach(function (f) { box.appendChild(favCard(f)); });
-        if (history.length) {
-          box.appendChild(el("h2", { text: "السجل" }));
-          history.forEach(function (f) { box.appendChild(favCard(f)); });
-        }
-      }
-
-      function favCard(f) {
-        var isCreator = !!(myId && f.by === myId);
-        var baseReward = Math.max(1, Number(f.reward) || 1);
-        var finalReward = typeof f.finalReward === "number" ? f.finalReward : baseReward;
-        var recId = getRecipientId(f);
-
-        var pillText = "مستني موافقة الطرف الآخر";
-        var pillCls = "pill warn";
-
-        if (f.status === "accepted") {
-          pillText = "تمت الموافقة · مستني القرار";
-          pillCls = "pill warn";
-        } else if (f.status === "done") {
-          if (f.outcome === "not_done") {
-            pillText = "متعملتش (0 تلميح)";
-            pillCls = "pill bad";
-          } else if (f.outcome === "better") {
-            pillText = "اتعملت أحسن (" + finalReward + " تلميح)";
-            pillCls = "pill good";
-          } else if (f.outcome === "worse") {
-            pillText = "اتعملت أوحش (" + finalReward + " تلميح)";
-            pillCls = "pill warn";
-          } else {
-            pillText = "اتعملت زي ما اتطلبت (" + finalReward + " تلميح)";
-            pillCls = "pill good";
-          }
-        } else if (f.status === "rejected") {
-          pillText = "مرفوضة";
-          pillCls = "pill bad";
-        }
-
-        var kindTxt = (f.direction === "offer_for_other" ? "عرض خدمة من " : "طلب خدمة من ") + nameOf(f.by);
-        if (f.acceptedBy) kindTxt += " · وافق: " + nameOf(f.acceptedBy);
-
-        var detailTxt = f.status === "done"
-          ? ("التلميحات المضافة: " + finalReward + (recId ? " ← " + nameOf(recId) : ""))
-          : ("التلميحات المتفق عليها: " + baseReward);
-
-        var kids = [
-          el("div", { class: "top" }, [el("span", { class: "title", text: f.title }), el("span", { class: pillCls, text: pillText })]),
-          el("div", { class: "meta", text: kindTxt }),
-          el("div", { class: "row" }, [
-            el("span", { class: "meta", text
+        try { localStorage.setItem(LAST_DIFF_KEY, difficulty); } catch (
