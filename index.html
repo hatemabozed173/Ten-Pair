@@ -26,7 +26,7 @@
 }
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); padding-block: 16px 40px; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
-.wrap { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.wrap { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 h1 { margin: 0; font-family: var(--font-num); font-size: 1.5rem; letter-spacing: .01em; }
 h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 8px;}
@@ -37,6 +37,10 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 .who-bar strong { color: var(--fg); }
 .who-pick { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; min-width: 200px; }
 .who-pick input { font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; flex: 1; min-width: 110px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.tab { font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 4px; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.page { display: flex; flex-direction: column; gap: 14px; }
 .msg { min-height: 1.4em; font-size: .85rem; color: var(--hint); text-align: center; font-weight: 600; }
 .modebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--muted); background: var(--surface); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);}
 .modebar strong { color: var(--fg); }
@@ -93,9 +97,6 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 .pill.warn { color: var(--hint); border-color: var(--hint); background: color-mix(in srgb, var(--hint) 10%, transparent);}
 .pill.bad { color: var(--bad); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent);}
 .empty-note { font-size: .9rem; color: var(--muted); line-height: 1.7; padding: 10px; text-align: center; background: var(--surface); border-radius: 8px; border: 1px solid var(--line);}
-.balances { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;}
-.balances div { font-size: .8rem; color: var(--fg); background: var(--bg); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); flex: 1; text-align: center;}
-.balances b { display: block; font-family: var(--font-num); font-size: 1.4rem; color: var(--accent); font-variant-numeric: tabular-nums; }
 .pop-msg { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-fg); padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 1.2rem; font-family: var(--font-num); box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.3s, transform 0.3s;}
 .pop-msg.show { opacity: 1; transform: translateX(-50%) translateY(-10px) scale(1.05); }
 .ver-footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-num); font-size: .76rem; color: var(--muted); }
@@ -126,9 +127,14 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     </div>
   </div>
 
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-game" aria-selected="true" type="button">لعبة</button>
+    <button class="tab" role="tab" id="t-chal" aria-selected="false" type="button">تحديات</button>
+    <button class="tab" role="tab" id="t-fav" aria-selected="false" type="button">خدمات</button>
+  </div>
   <div class="msg" id="msg" role="status"></div>
 
-  <section id="game-section">
+  <section class="page" id="p-game">
     <div class="modebar">
       <div>
         <select id="diff-select" class="diff-select">
@@ -156,7 +162,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     <div class="rules" style="text-align:center; font-size:0.8rem; color:var(--muted); margin-top:10px;">اختار رقمين متساويين أو مجموعهم 10. لازم يكونوا في نفس الصف أو العمود أو قُطري، ومفيش بينهم غير خانات فاضية.</div>
   </section>
 
-  <section id="chal-section" style="margin-top:20px;">
+  <section class="page" id="p-chal" hidden>
     <h2>تحدي جديد</h2>
     <form class="form" id="chal-form">
       <label for="c-title">اسم التحدي
@@ -170,12 +176,11 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       </label>
       <button class="btn primary" type="submit" id="c-go">ضيف التحدي</button>
     </form>
-    <div class="list" id="chal-list" style="margin-top:15px;"></div>
+    <div class="list" id="chal-list"></div>
   </section>
 
-  <section id="fav-section" style="margin-top:20px;">
+  <section class="page" id="p-fav" hidden>
     <h2>اتفاق جنيهات</h2>
-    <div class="balances" id="balances"></div>
     <form class="form" id="fav-form">
       <div class="seg" role="group" aria-label="طريقة الاتفاق">
         <button type="button" id="dir-request" aria-pressed="true">اطلب خدمة</button>
@@ -197,14 +202,14 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 
   <footer class="ver-footer">
     <span>Ten Pair</span>
-    <span id="app-version">v3.0</span>
+    <span id="app-version">v3.5</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = "v3.0";
+  var APP_VERSION = "v3.5";
   var W = 9, MAX_ADDS = 5;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -221,7 +226,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   };
 
   var g = [], adds = MAX_ADDS, hintsUsed = 0, score = 0, sel = null, hintPair = null, over = false, submitted = false, hintBusy = false, localHints = 3, best = 0;
-  var history = []; // لتخزين حركات التراجع
+  var history = [];
   var mode = { type: "free" };
   var diff = "medium";
   var offerDir = "request_for_me";
@@ -277,7 +282,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       over = !!p.over;
       submitted = !!p.submitted;
       history = Array.isArray(p.history) ? p.history : [];
-      mode = { type: "free" }; // في التحديث ده بنلعب فري بس
+      mode = { type: "free" };
       sel = null;
       hintPair = null;
       return true;
@@ -434,14 +439,11 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   function generateNumbers(count) {
     var nums = [];
     if (diff === "easy") {
-      // أرقام متقاربة ومكررة لتسهيل الماتش
       var pool = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9];
       for (var i = 0; i < count; i++) nums.push(pool[Math.floor(Math.random() * pool.length)]);
     } else if (diff === "hard") {
-      // أرقام عشوائية وصعبة
       for (var i = 0; i < count; i++) nums.push(1 + Math.floor(Math.random() * 9));
     } else {
-      // متوسط
       for (var i = 0; i < count; i++) nums.push(1 + Math.floor(Math.random() * 9));
     }
     return nums;
@@ -578,8 +580,17 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     var msg = "", cls2 = "status";
     
     if (!active.length) {
-      over = true; cls2 += " win"; msg = "فضيت اللوحة كلها 🎉 نتيجتك " + score;
+      score = Math.floor(score * 1.5);
+      adds += 5; // +5 إضافات عند الفوز
+      showCheer();
+      setMsg("🎉 عاش! فضيت اللوحة! نتيجتك اتضربت في 1.5 واتضافلك 5 إضافات.");
+      active = []; // reset active list to trigger new game next time?
+      // بدل ما نعمل جيم جديد، خلينا نفضل في نفس اللعبة بس نظيف الأرقام
+      g = []; // عشان نبدأ من جديد بس بنفس الإضافات
+      g = generateNumbers(30);
       saveProgress();
+      renderGame();
+      return;
     } else if (!move && adds <= 0) {
       over = true; cls2 += " lose"; msg = "GAME OVER! مفيش حركات وخلصت الإضافات. باقي " + active.length + " رقم.";
       saveProgress();
@@ -603,6 +614,13 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     $("undo").disabled = over || history.length === 0 || hintsAvail() < 1 || hintBusy;
   }
 
+  function showTab(name) {
+    ["game", "chal", "fav"].forEach(function (n) {
+      $("p-" + n).hidden = n !== name;
+      $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
+    });
+  }
+
   function getPartnerId(creatorId) {
     var found = null;
     data.players.forEach(function (p) { if (p.id && p.id !== creatorId && !found) found = p.id; });
@@ -621,7 +639,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     $("dir-request").setAttribute("aria-pressed", isReq ? "true" : "false");
     $("dir-offer").setAttribute("aria-pressed", !isReq ? "true" : "false");
     $("f-title-lbl").textContent = isReq ? "الخدمة اللي تتعمل ليا" : "الخدمة اللي هعملها للطرف الآخر";
-    $("f-reward-lbl").textContent = isReq ? "الجنيهات اللي هاخدها مقابل الخدمة" : "الجنيهات اللي هديها للطرف الآخر مقابل الخدمة";
+    $("f-reward-lbl").textContent = isReq ? "هتدفع كام جنيه مقابل الخدمة" : "هتاخد كام جنيه مقابل الخدمة";
     $("f-go").textContent = isReq ? "إرسال طلب الخدمة" : "إرسال عرض الخدمة";
   }
 
@@ -663,16 +681,6 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   }
 
   function drawFavors() {
-    var bal = $("balances");
-    bal.textContent = "";
-    var ids = {};
-    if (myId) ids[myId] = 1;
-    data.players.forEach(function (p) { if (p.id) ids[p.id] = 1; });
-    data.ledger.forEach(function (l) { if (l.uid) ids[l.uid] = 1; });
-    Object.keys(ids).forEach(function (id) {
-      bal.appendChild(h("div", {}, [nameOf(id), h("b", { text: String(balance(id)) })]));
-    });
-
     var box = $("fav-list");
     box.textContent = "";
     var active = data.favors.filter(function (f) { return f.status !== "done" && f.status !== "rejected"; }).sort(byTime);
@@ -705,9 +713,9 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       else { pillText = "تمت (" + finalHints + " جنيه)"; pillCls = "pill good"; }
     } else if (f.status === "rejected") { pillText = "مرفوضة"; pillCls = "pill bad"; }
 
-    var dirDesc = dir === "request_for_me" ? "طلب: خدمة لـ " + nameOf(f.by) : "عرض: خدمة من " + nameOf(f.by);
+    var dirDesc = dir === "request_for_me" ? nameOf(f.by) + " بيطلب خدمة" : nameOf(f.by) + " بيعرض خدمة";
     var meta = dirDesc + (f.acceptedBy ? " · وافق: " + nameOf(f.acceptedBy) : "");
-    var hintLine = (f.status === "done") ? ("الجنيهات: " + finalHints) : ("المقترح: " + proposedHints + " جنيه");
+    var hintLine = (f.status === "done") ? ("الجنيهات: " + finalHints) : ("القيمة: " + proposedHints + " جنيه");
 
     var kids = [
       h("div", { class: "top" }, [h("span", { class: "title", text: f.title }), h("span", { class: pillCls, text: pillText })]),
@@ -728,12 +736,10 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     if (btns.length) kids.push(h("div", { class: "btns" }, btns));
 
     if (canWrite && online && myId && isCreator && f.status === "accepted") {
-      // بناء قائمة الخيارات الجديدة
       var options = [
         h("option", { value: "done_exact", text: "اتعملت زي ما اتفقنا (" + proposedHints + " جنيه)" }),
         h("option", { value: "better", text: "اتعملت أحسن (+1 جنيه)" })
       ];
-      // لو المتفق عليه 1، مينفعش نختار "أوحش" لأن هيبقى 0
       if (proposedHints > 1) {
         options.push(h("option", { value: "worse", text: "اتعملت أوحش (-1 جنيه)" }));
       }
@@ -822,7 +828,10 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   $("hint").addEventListener("click", useHint);
   $("undo").addEventListener("click", undoMove);
   $("new").addEventListener("click", newGame);
-  $("wallet").addEventListener("click", function () { window.scrollTo(0, document.body.scrollHeight); });
+  $("wallet").addEventListener("click", function () { showTab("fav"); });
+  $("t-game").addEventListener("click", function () { showTab("game"); });
+  $("t-chal").addEventListener("click", function () { showTab("chal"); });
+  $("t-fav").addEventListener("click", function () { showTab("fav"); });
 
   ["غسل المواعين", "تحضير العشا", "مساج 10 دقايق", "ترتيب الأوضة", "عمل شاي أو قهوة"].forEach(function (t) {
     $("presets").appendChild(h("button", { type: "button", text: t, onclick: function () { $("f-title").value = t; $("f-title").focus(); } }));
