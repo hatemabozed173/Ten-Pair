@@ -1,0 +1,828 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ten Pair</title>
+<meta name="claude:search" content="A number-matching puzzle game for two people at home. Tap two numbers that are equal or add up to 10 and see each other across empty cells. Hints are earned by doing favors for each other, and couples can set head-to-head challenges on the same board with a stake for the loser. Also known as Number Match or Ten Pair.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow column. Three tabs (game, challenges, favors). The board stays the loudest thing; lists are quiet bordered rows. */
+:root {
+  --bg: #EDF0F3;
+  --surface: #FFFFFF;
+  --fg: #14202B;
+  --muted: #5E6B78;
+  --line: #D3D9DF;
+  --accent: #1F6FEB;
+  --accent-fg: #FFFFFF;
+  --hint: #E39B00;
+  --bad: #D64545;
+  --good: #1E8E5A;
+  --font-num: "Space Grotesk", ui-rounded, system-ui, sans-serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161C; --surface: #18212A; --fg: #E6ECF1; --muted: #93A1AE; --line: #2A3641;
+    --accent: #5B9BFF; --accent-fg: #08121F; --hint: #F5B93A; --bad: #F07070; --good: #4CC38A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161C; --surface: #18212A; --fg: #E6ECF1; --muted: #93A1AE; --line: #2A3641;
+  --accent: #5B9BFF; --accent-fg: #08121F; --hint: #F5B93A; --bad: #F07070; --good: #4CC38A;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-ui);
+  padding-block: 16px 32px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-family: var(--font-num); font-size: 1.5rem; letter-spacing: .01em; }
+h2 { margin: 0; font-size: 1rem; }
+.head-actions { display: flex; align-items: center; gap: 8px; }
+.chip {
+  font: inherit; font-size: .85rem; font-weight: 600; color: var(--fg); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.chip b { font-family: var(--font-num); font-variant-numeric: tabular-nums; margin-inline-start: 4px; color: var(--accent); }
+.who-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .84rem;
+}
+.who-bar .who-meta { color: var(--muted); }
+.who-bar strong { color: var(--fg); }
+.who-pick { display: flex; align-items: center; gap: 6px; }
+.who-pick select, .who-pick input {
+  font: inherit; font-size: .85rem; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px;
+}
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.tab {
+  font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); background: none; border: 0;
+  border-bottom: 3px solid transparent; padding: 10px 4px; cursor: pointer;
+}
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tab:focus-visible, .btn:focus-visible, .chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.page { display: flex; flex-direction: column; gap: 14px; }
+.msg { min-height: 1.4em; font-size: .85rem; color: var(--hint); }
+.modebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--muted); }
+.modebar strong { color: var(--fg); }
+.scores { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); }
+.scores b { display: block; font-family: var(--font-num); font-size: 1.15rem; color: var(--fg); font-variant-numeric: tabular-nums; }
+.digits { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; direction: ltr; }
+.digits span {
+  text-align: center; font-family: var(--font-num); font-weight: 700; font-size: .95rem;
+  padding: 4px 0; border-bottom: 2px solid var(--accent); color: var(--fg);
+}
+.digits span.done { color: var(--muted); border-color: var(--line); text-decoration: line-through; opacity: .6; }
+.board {
+  direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+}
+.cell {
+  aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--fg); font-family: var(--font-num); font-weight: 500;
+  font-size: clamp(1.25rem, 6.4vw, 1.9rem); font-variant-numeric: tabular-nums; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cell:nth-child(9n) { border-right: 0; }
+.cell.empty { cursor: default; }
+.cell.sel { background: var(--accent); color: var(--accent-fg); }
+.cell.hint { box-shadow: inset 0 0 0 3px var(--hint); animation: pulse .7s ease-in-out 3; }
+.cell.bad { animation: shake .25s; color: var(--bad); }
+.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+@keyframes pulse { 50% { background: color-mix(in srgb, var(--hint) 25%, transparent); } }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.status { min-height: 2.6em; font-size: .92rem; color: var(--muted); line-height: 1.5; }
+.status.win { color: var(--good); font-weight: 600; }
+.status.lose { color: var(--bad); font-weight: 600; }
+.actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.btn {
+  position: relative; font: inherit; font-weight: 600; font-size: .95rem; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 8px; cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.sm { font-size: .85rem; padding: 7px 11px; }
+.btn.danger { color: var(--bad); }
+.badge {
+  position: absolute; top: -8px; inset-inline-start: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px;
+  background: var(--fg); color: var(--bg); font-family: var(--font-num); font-size: .78rem; line-height: 22px; text-align: center;
+}
+.rules { font-size: .8rem; color: var(--muted); line-height: 1.7; }
+.form { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.form label { font-size: .8rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.form input, .form select {
+  font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px; min-width: 0; width: 100%;
+}
+.form input:focus-visible, .form select:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button {
+  font: inherit; font-size: .8rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 999px; padding: 5px 10px; cursor: pointer;
+}
+.list { display: flex; flex-direction: column; gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.card .title { font-weight: 600; overflow-wrap: anywhere; }
+.card .meta { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+.card .row { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; }
+.card .row .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.card .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { font-size: .75rem; font-weight: 600; border-radius: 999px; padding: 2px 9px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.good { color: var(--good); border-color: var(--good); }
+.pill.warn { color: var(--hint); border-color: var(--hint); }
+.empty-note { font-size: .88rem; color: var(--muted); line-height: 1.7; padding: 6px 2px; }
+.balances { display: flex; gap: 16px; flex-wrap: wrap; }
+.balances div { font-size: .8rem; color: var(--muted); }
+.balances b { display: block; font-family: var(--font-num); font-size: 1.3rem; color: var(--fg); font-variant-numeric: tabular-nums; }
+.winner { font-size: .85rem; color: var(--good); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .cell.hint, .cell.bad { animation: none; } }
+</style>
+
+<div class="wrap" lang="ar" dir="rtl">
+  <header>
+    <h1>Ten Pair</h1>
+    <div class="head-actions">
+      <button class="chip" id="wallet" type="button">التلميحات<b id="walletn">0</b></button>
+    </div>
+  </header>
+
+  <div class="who-bar" id="who-bar">
+    <div class="who-meta">اللاعب الحالي: <strong id="who-label">غير محدد</strong> <span id="sync-state">· جاري الاتصال...</span></div>
+    <div class="who-pick">
+      <select id="who-select" aria-label="اختيار اللاعب">
+        <option value="">اختر اللاعب...</option>
+        <option value="player_1">حاتم</option>
+        <option value="player_2">مراتي</option>
+        <option value="custom">اسم مخصص...</option>
+      </select>
+      <input id="who-custom" type="text" maxlength="24" placeholder="اكتب الاسم" hidden style="width:110px">
+      <button class="btn sm" id="who-save" type="button">حفظ</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-game" aria-selected="true" type="button">لعبة</button>
+    <button class="tab" role="tab" id="t-chal" aria-selected="false" type="button">تحديات</button>
+    <button class="tab" role="tab" id="t-fav" aria-selected="false" type="button">خدمات</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+
+  <section class="page" id="p-game">
+    <div class="modebar">
+      <span id="modetxt">لعبة حرة</span>
+      <button class="btn sm" id="free" type="button" hidden>لعبة حرة</button>
+    </div>
+    <div class="scores">
+      <div>النقاط<b id="score">0</b></div>
+      <div>أعلى نتيجة<b id="best">0</b></div>
+    </div>
+    <div class="digits" id="digits" aria-label="الأرقام المتبقية"></div>
+    <div class="board" id="board" role="grid" aria-label="لوحة اللعبة"></div>
+    <div class="status" id="status" role="status"></div>
+    <div class="actions">
+      <button class="btn primary" id="add" type="button">إضافة أرقام<span class="badge" id="addn">5</span></button>
+      <button class="btn" id="hint" type="button">تلميح<span class="badge" id="hintn">0</span></button>
+      <button class="btn" id="new" type="button">من الأول</button>
+    </div>
+    <div class="rules">اختار رقمين متساويين أو مجموعهم 10. لازم يكونوا في نفس الصف أو العمود أو قُطري، ومفيش بينهم غير خانات فاضية. آخر الصف متصل بأول الصف اللي بعده. أي صف يفضى بيتمسح. زرار الإضافة بينسخ الأرقام اللي لسه موجودة في آخر اللوحة. التلميحات بتتكسب من الخدمات اللي بتعملوها لبعض.</div>
+  </section>
+
+  <section class="page" id="p-chal" hidden>
+    <div class="empty-note" id="chal-off" hidden></div>
+    <form class="form" id="chal-form">
+      <h2>تحدي جديد</h2>
+      <label for="c-title">اسم التحدي
+        <input id="c-title" maxlength="60" placeholder="مثلاً: تحدي الجمعة" autocomplete="off">
+      </label>
+      <label for="c-stake">الخسران يعمل إيه؟
+        <input id="c-stake" maxlength="80" placeholder="مثلاً: يعمل العشا" autocomplete="off">
+      </label>
+      <label for="c-seed">كود اللوحة (اختياري، لو سبته فاضي هيتولد رقم)
+        <input id="c-seed" inputmode="numeric" maxlength="9" placeholder="123456" autocomplete="off">
+      </label>
+      <button class="btn primary" type="submit" id="c-go">ضيف التحدي</button>
+    </form>
+    <div class="list" id="chal-list"></div>
+  </section>
+
+  <section class="page" id="p-fav" hidden>
+    <div class="empty-note" id="fav-off" hidden></div>
+    <div class="balances" id="balances"></div>
+    <form class="form" id="fav-form">
+      <h2>اطلب خدمة</h2>
+      <div class="presets" id="presets"></div>
+      <label for="f-title">عايز إيه؟
+        <input id="f-title" maxlength="80" placeholder="مثلاً: تغسل المواعين" autocomplete="off">
+      </label>
+      <label for="f-reward">المكافأة
+        <select id="f-reward">
+          <option value="1">تلميح واحد</option>
+          <option value="2">تلميحتين</option>
+          <option value="3">3 تلميحات</option>
+        </select>
+      </label>
+      <button class="btn primary" type="submit" id="f-go">ضيف الطلب</button>
+    </form>
+    <div class="list" id="fav-list"></div>
+  </section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  "use strict";
+  var W = 9, START = 40, MAX_ADDS = 5;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var firebaseConfig = {
+    apiKey: "AIzaSyBKkBakOMbd_KAWAf0p3VQHAfQYMwalUY0",
+    authDomain: "ten-pair-63283.firebaseapp.com",
+    projectId: "ten-pair-63283",
+    storageBucket: "ten-pair-63283.firebasestorage.app",
+    messagingSenderId: "449860351035",
+    appId: "1:449860351035:web:7c01120c361bb4381b581e",
+    measurementId: "G-FGNT5EHK30"
+  };
+
+  var g, adds, hintsUsed, score, sel, hintPair, over, submitted, hintBusy = false, localHints = 3, best = 0;
+  var mode = { type: "free" };
+  var db = null, myId = null, online = false, canWrite = true, renderToken = 0, loadedCount = 0;
+  var names = { player_1: "حاتم", player_2: "مراتي" };
+  var data = { ledger: [], favors: [], challenges: [], results: [], players: [] };
+
+  var PROGRESS_KEY = "tenpair-progress-v1";
+
+  try { best = parseInt(localStorage.getItem("tenpair-best"), 10) || 0; } catch (e) {}
+  try {
+    var savedPlayer = JSON.parse(localStorage.getItem("tenpair-player") || "null");
+    if (savedPlayer && savedPlayer.id) {
+      myId = savedPlayer.id;
+      if (savedPlayer.name) names[myId] = savedPlayer.name;
+    }
+  } catch (e) {}
+
+  /* ---------- progress persistence ---------- */
+  function saveProgress() {
+    try {
+      var payload = {
+        g: g,
+        adds: adds,
+        hintsUsed: hintsUsed,
+        score: score,
+        localHints: localHints,
+        over: over,
+        submitted: submitted,
+        mode: mode,
+        savedAt: Date.now()
+      };
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function loadProgress() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return false;
+      var p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.g) || !p.g.length) return false;
+      g = p.g.map(function (v) { return (typeof v === "number" && v >= 1 && v <= 9) ? v : null; });
+      adds = (typeof p.adds === "number") ? p.adds : MAX_ADDS;
+      hintsUsed = (typeof p.hintsUsed === "number") ? p.hintsUsed : 0;
+      score = (typeof p.score === "number") ? p.score : 0;
+      localHints = (typeof p.localHints === "number") ? p.localHints : 3;
+      over = !!p.over;
+      submitted = !!p.submitted;
+      mode = (p.mode && p.mode.type === "challenge")
+        ? { type: "challenge", id: p.mode.id, title: p.mode.title || "تحدي", seed: Number(p.mode.seed) || 1 }
+        : { type: "free" };
+      sel = null;
+      hintPair = null;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ---------- helpers ---------- */
+  function h(tag, props, kids) {
+    var e = document.createElement(tag), k;
+    props = props || {};
+    for (k in props) {
+      if (k === "class") e.className = props[k];
+      else if (k === "text") e.textContent = props[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), props[k]);
+      else e.setAttribute(k, props[k]);
+    }
+    (kids || []).forEach(function (c) {
+      if (c == null) return;
+      e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return e;
+  }
+  var msgTimer = null;
+  function setMsg(t) {
+    $("msg").textContent = t || "";
+    clearTimeout(msgTimer);
+    if (t) msgTimer = setTimeout(function () { $("msg").textContent = ""; }, 5000);
+  }
+  function nameOf(id) {
+    if (!id) return "لاعب";
+    if (id === myId) return (names[id] || "أنا") + " (أنا)";
+    return names[id] || "الطرف التاني";
+  }
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function balance(uid) {
+    if (!uid) return 0;
+    var s = 0;
+    data.ledger.forEach(function (l) { if (l.uid === uid) s += Number(l.delta) || 0; });
+    return s;
+  }
+  function hintsAvail() { return (online && myId) ? balance(myId) : localHints; }
+  function byTime(a, b) { return (b.at || 0) - (a.at || 0); }
+
+  /* ---------- player identity ---------- */
+  function syncPlayerUI() {
+    $("who-label").textContent = myId ? (names[myId] || myId) : "غير محدد";
+    if (myId === "player_1" || myId === "player_2") {
+      $("who-select").value = myId;
+      $("who-custom").hidden = true;
+    } else if (myId) {
+      $("who-select").value = "custom";
+      $("who-custom").hidden = false;
+      $("who-custom").value = names[myId] || myId;
+    } else {
+      $("who-select").value = "";
+      $("who-custom").hidden = true;
+    }
+  }
+
+  async function savePlayerIdentity() {
+    var selVal = $("who-select").value;
+    var customName = $("who-custom").value.trim();
+    var pid = "", pname = "";
+    if (selVal === "player_1") {
+      pid = "player_1";
+      pname = customName || names.player_1 || "حاتم";
+    } else if (selVal === "player_2") {
+      pid = "player_2";
+      pname = customName || names.player_2 || "مراتي";
+    } else if (selVal === "custom") {
+      if (!customName) { setMsg("اكتب الاسم الأول."); $("who-custom").focus(); return; }
+      pid = "p_" + customName.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, "_");
+      pname = customName;
+    } else {
+      setMsg("اختار مين بيلعب الأول.");
+      return;
+    }
+
+    myId = pid;
+    names[pid] = pname;
+    try { localStorage.setItem("tenpair-player", JSON.stringify({ id: pid, name: pname })); } catch (e) {}
+    syncPlayerUI();
+    renderGame();
+    renderLists();
+    setMsg("تم حفظ اللاعب: " + pname);
+
+    if (online && db) {
+      try {
+        await db.doc("players/" + pid).set({ name: pname, updatedAt: Date.now() }, { merge: true });
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- game rules ---------- */
+  function ok(a, b) { return a === b || a + b === 10; }
+
+  function canLink(i, j) {
+    if (i > j) { var t = i; i = j; j = t; }
+    var flat = true, k;
+    for (k = i + 1; k < j; k++) { if (g[k] !== null) { flat = false; break; } }
+    if (flat) return true;
+    var r1 = Math.floor(i / W), c1 = i % W, r2 = Math.floor(j / W), c2 = j % W;
+    if (c1 === c2) {
+      for (var r = r1 + 1; r < r2; r++) { if (g[r * W + c1] !== null) return false; }
+      return true;
+    }
+    if (r2 - r1 === Math.abs(c2 - c1)) {
+      var dc = c2 > c1 ? 1 : -1;
+      for (var s = 1; s < r2 - r1; s++) { if (g[(r1 + s) * W + c1 + dc * s] !== null) return false; }
+      return true;
+    }
+    return false;
+  }
+
+  function findMove() {
+    for (var i = 0; i < g.length; i++) {
+      if (g[i] === null) continue;
+      for (var j = i + 1; j < g.length; j++) {
+        if (g[j] !== null && ok(g[i], g[j]) && canLink(i, j)) return [i, j];
+      }
+    }
+    return null;
+  }
+
+  function clearRows() {
+    var rows = [], cleared = 0;
+    for (var i = 0; i < g.length; i += W) {
+      var row = g.slice(i, i + W);
+      if (row.some(function (v) { return v !== null; })) rows.push(row);
+      else if (row.length === W) cleared++;
+    }
+    g = [].concat.apply([], rows);
+    return cleared;
+  }
+
+  function newGame(m) {
+    if (m) mode = m;
+    var r = mode.type === "challenge" ? rng(mode.seed) : Math.random;
+    g = [];
+    for (var i = 0; i < START; i++) g.push(1 + Math.floor(r() * 9));
+    adds = MAX_ADDS; hintsUsed = 0; localHints = 3; score = 0;
+    sel = null; hintPair = null; over = false; submitted = false;
+    saveProgress();
+    renderGame();
+  }
+
+  function addNumbers() {
+    if (over || adds <= 0) return;
+    while (g.length && g[g.length - 1] === null) g.pop();
+    var act = g.filter(function (v) { return v !== null; });
+    g = g.concat(act);
+    adds--; sel = null; hintPair = null;
+    saveProgress();
+    renderGame();
+  }
+
+  async function useHint() {
+    if (over || hintBusy || hintsAvail() <= 0) return;
+    var m = findMove();
+    if (!m) return;
+    hintBusy = true;
+    try {
+      if (online && myId) {
+        await db.collection("ledger").add({ uid: myId, delta: -1, reason: "hint", at: Date.now() });
+      } else {
+        localHints--;
+      }
+      hintsUsed++; hintPair = m; sel = null;
+      saveProgress();
+    } catch (e) {
+      setMsg("ما قدرتش أخصم التلميحة، جرب تاني.");
+    } finally {
+      hintBusy = false;
+      renderGame();
+    }
+  }
+
+  function pick(i) {
+    if (over || g[i] === null) return;
+    hintPair = null;
+    if (sel === null) { sel = i; renderGame(); return; }
+    if (sel === i) { sel = null; renderGame(); return; }
+    if (ok(g[sel], g[i]) && canLink(sel, i)) {
+      g[sel] = null; g[i] = null; sel = null;
+      score += 10;
+      score += clearRows() * 30;
+      saveProgress();
+      renderGame();
+    } else {
+      sel = i; renderGame();
+      var node = $("board").children[i];
+      if (node) node.classList.add("bad");
+    }
+  }
+
+  /* ---------- challenge results ---------- */
+  function rank(r) { return r.cleared ? [1, -(r.adds + r.hints), r.score] : [0, -r.left, r.score]; }
+  function cmp(a, b) {
+    var x = rank(a), y = rank(b);
+    for (var i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] - y[i]; }
+    return 0;
+  }
+  function submitResult(left) {
+    if (!online || !myId || mode.type !== "challenge" || submitted || !canWrite) return;
+    submitted = true;
+    saveProgress();
+    var res = { cid: mode.id, uid: myId, cleared: left === 0, score: score, adds: MAX_ADDS - adds, hints: hintsUsed, left: left, at: Date.now() };
+    var ref = db.doc("results/" + mode.id + "_" + myId);
+    ref.get().then(function (s) {
+      if (s.exists && cmp(res, s.data()) <= 0) return null;
+      return ref.set(res);
+    }).catch(function () { setMsg("النتيجة ما اتسجلتش، جرب تاني."); });
+  }
+
+  /* ---------- game rendering ---------- */
+  function renderGame() {
+    var active = g.filter(function (v) { return v !== null; });
+    var html = "", total = Math.ceil(g.length / W) * W, i;
+    for (i = 0; i < total; i++) {
+      var v = i < g.length ? g[i] : null;
+      var cls = "cell" + (v === null ? " empty" : "");
+      if (sel === i) cls += " sel";
+      if (hintPair && (hintPair[0] === i || hintPair[1] === i)) cls += " hint";
+      html += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (v === null ? ' tabindex="-1" aria-label="فاضية"' : "") + ">" + (v === null ? "" : v) + "</button>";
+    }
+    $("board").innerHTML = html;
+
+    var dh = "";
+    for (var d = 1; d <= 9; d++) dh += "<span" + (active.indexOf(d) === -1 ? ' class="done"' : "") + ">" + d + "</span>";
+    $("digits").innerHTML = dh;
+
+    $("score").textContent = score;
+    if (score > best) { best = score; try { localStorage.setItem("tenpair-best", String(best)); } catch (e) {} }
+    $("best").textContent = best;
+    $("addn").textContent = adds;
+    $("hintn").textContent = hintsAvail();
+    $("walletn").textContent = hintsAvail();
+
+    if (mode.type === "challenge") {
+      $("modetxt").textContent = "";
+      var s = h("strong", { text: "تحدي: " + mode.title });
+      $("modetxt").appendChild(s);
+      $("modetxt").appendChild(document.createTextNode(" · كود " + mode.seed));
+      $("free").hidden = false;
+    } else {
+      $("modetxt").textContent = "لعبة حرة";
+      $("free").hidden = true;
+    }
+
+    var move = active.length ? findMove() : null;
+    var msg = "", cls2 = "status";
+    if (!active.length) {
+      over = true; cls2 += " win"; msg = "فضيت اللوحة كلها 🎉 نتيجتك " + score;
+      saveProgress();
+    } else if (!move && adds <= 0) {
+      over = true; cls2 += " lose"; msg = "مفيش حركات وخلصت الإضافات. باقي " + active.length + " رقم.";
+      saveProgress();
+    } else if (!move) {
+      msg = "مفيش حركات متاحة. اضغط إضافة أرقام.";
+    } else {
+      msg = "الأرقام المتبقية: " + active.length;
+    }
+    if (over && mode.type === "challenge" && online) msg += " · النتيجة اتسجلت في التحدي.";
+    $("status").className = cls2; $("status").textContent = msg;
+    $("add").disabled = over || adds <= 0;
+    $("hint").disabled = over || hintsAvail() <= 0 || !move || hintBusy;
+    if (over && !submitted) submitResult(active.length);
+  }
+
+  /* ---------- tabs ---------- */
+  function showTab(name) {
+    ["game", "chal", "fav"].forEach(function (n) {
+      $("p-" + n).hidden = n !== name;
+      $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
+    });
+  }
+
+  /* ---------- shared lists ---------- */
+  function renderLists() {
+    var tok = ++renderToken;
+    data.players.forEach(function (p) {
+      if (p.id && p.name) names[p.id] = p.name;
+    });
+    if (tok !== renderToken) return;
+    syncPlayerUI();
+    drawChallenges();
+    drawFavors();
+    $("walletn").textContent = hintsAvail();
+    $("hintn").textContent = hintsAvail();
+    if (g) $("hint").disabled = over || hintsAvail() <= 0 || hintBusy || !findMove();
+  }
+
+  function offNote(id) {
+    var el = $(id);
+    if (!online) {
+      el.hidden = false;
+      el.textContent = "المزامنة غير متاحة دلوقتي، لكن تقدر تجرب اللعبة والتلميحات محلياً.";
+    } else if (!myId) {
+      el.hidden = false;
+      el.textContent = "اختار اسمك الأول من الشريط اللي فوق ('اللاعب الحالي') عشان التحديات والخدمات تتسجل باسمك.";
+    } else {
+      el.hidden = true;
+    }
+  }
+
+  function drawChallenges() {
+    offNote("chal-off");
+    var box = $("chal-list");
+    box.textContent = "";
+    var list = data.challenges.slice().sort(byTime);
+    if (!list.length) {
+      box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش تحديات. ضيف أول تحدي فوق. الاتنين هيلعبوا نفس اللوحة بالظبط، واللي يفضيها بإضافات وتلميحات أقل يكسب." }));
+      return;
+    }
+    list.forEach(function (c) {
+      var res = data.results.filter(function (r) { return r.cid === c.id; }).sort(function (a, b) { return cmp(b, a); });
+      var rows = res.map(function (r) {
+        var t = r.cleared
+          ? "فضّى اللوحة بـ " + r.adds + " إضافات" + (r.hints ? " و" + r.hints + " تلميح" : "")
+          : "باقي " + r.left + " رقم";
+        return h("div", { class: "row" }, [h("span", { text: nameOf(r.uid) + ": " + t }), h("span", { class: "num", text: String(r.score) })]);
+      });
+      var verdict = null;
+      if (res.length >= 2) {
+        if (cmp(res[0], res[1]) === 0) verdict = "تعادل!";
+        else verdict = "الفايز: " + nameOf(res[0].uid) + (c.stake ? " · الخسران: " + c.stake : "");
+      }
+      var mine = res.filter(function (r) { return r.uid === myId; })[0];
+      var btns = [
+        h("button", { class: "btn sm primary", type: "button", text: mine ? "العب تاني" : "العب التحدي", onclick: function () { playChallenge(c); } })
+      ];
+      if (myId && c.by === myId && canWrite) {
+        btns.push(h("button", { class: "btn sm danger", type: "button", text: "امسح", onclick: function () { removeChallenge(c); } }));
+      }
+      box.appendChild(h("div", { class: "card" }, [
+        h("div", { class: "top" }, [h("span", { class: "title", text: c.title }), h("span", { class: "pill", text: "كود " + c.seed })]),
+        c.stake ? h("div", { class: "meta", text: "الخسران: " + c.stake }) : null,
+        h("div", { class: "meta", text: "من " + nameOf(c.by) })
+      ].concat(rows, [verdict ? h("div", { class: "winner", text: verdict }) : null, h("div", { class: "btns" }, btns)])));
+    });
+  }
+
+  function drawFavors() {
+    offNote("fav-off");
+    var bal = $("balances");
+    bal.textContent = "";
+    var ids = { player_1: 1, player_2: 1 };
+    if (myId) ids[myId] = 1;
+    data.players.forEach(function (p) { if (p.id) ids[p.id] = 1; });
+    data.ledger.forEach(function (l) { if (l.uid) ids[l.uid] = 1; });
+    Object.keys(ids).forEach(function (id) {
+      bal.appendChild(h("div", {}, [nameOf(id) + " (تلميحات)", h("b", { text: String(balance(id)) })]));
+    });
+
+    var box = $("fav-list");
+    box.textContent = "";
+    var open = data.favors.filter(function (f) { return f.status !== "done"; }).sort(byTime);
+    var done = data.favors.filter(function (f) { return f.status === "done"; }).sort(byTime).slice(0, 8);
+    if (!open.length && !done.length) {
+      box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش طلبات. اطلب حاجة من الطرف التاني (غسيل المواعين، شاي، مساج...) وحدد مكافأة بالتلميحات. لما ينفذها وتأكد، التلميحات بتنزل في رصيده." }));
+      return;
+    }
+    open.forEach(function (f) { box.appendChild(favCard(f)); });
+    if (done.length) {
+      box.appendChild(h("h2", { text: "اتعملت" }));
+      done.forEach(function (f) { box.appendChild(favCard(f)); });
+    }
+  }
+
+  function favCard(f) {
+    var mineReq = myId && f.by === myId;
+    var pill = f.status === "done" ? h("span", { class: "pill good", text: "اتعملت" })
+      : f.status === "pending" ? h("span", { class: "pill warn", text: "مستنية تأكيد" })
+      : h("span", { class: "pill", text: "مفتوحة" });
+    var btns = [];
+    if (canWrite && online && myId) {
+      if (f.status === "open" && !mineReq) btns.push(h("button", { class: "btn sm primary", type: "button", text: "خلّصتها", onclick: function () { claimFavor(f); } }));
+      if (f.status === "pending" && mineReq) {
+        btns.push(h("button", { class: "btn sm primary", type: "button", text: "تمام، اتعملت", onclick: function () { confirmFavor(f); } }));
+        btns.push(h("button", { class: "btn sm", type: "button", text: "لسه", onclick: function () { reopenFavor(f); } }));
+      }
+      if (f.status !== "done" && mineReq) btns.push(h("button", { class: "btn sm danger", type: "button", text: "امسح", onclick: function () { removeFavor(f); } }));
+    }
+    var meta = "طلب: " + nameOf(f.by) + (f.doneBy ? " · نفّذ: " + nameOf(f.doneBy) : "");
+    if (f.status === "pending" && !mineReq) meta += " · مستني تأكيد صاحب الطلب";
+    return h("div", { class: "card" }, [
+      h("div", { class: "top" }, [h("span", { class: "title", text: f.title }), pill]),
+      h("div", { class: "row" }, [h("span", { class: "meta", text: meta }), h("span", { class: "num", text: "+" + f.reward })]),
+      btns.length ? h("div", { class: "btns" }, btns) : null
+    ]);
+  }
+
+  /* ---------- writes ---------- */
+  async function guarded(fn) {
+    if (!online || !canWrite) return false;
+    if (!myId) { setMsg("اختار مين بيلعب الأول من الشريط اللي فوق."); return false; }
+    try { await fn(); return true; } catch (e) { setMsg("حصلت مشكلة في الحفظ، جرب تاني."); return false; }
+  }
+  function addFavor(title, reward) {
+    return guarded(function () {
+      return db.collection("favors").add({ title: title, reward: reward, by: myId, status: "open", at: Date.now() });
+    });
+  }
+  function claimFavor(f) { return guarded(function () { return db.doc("favors/" + f.id).update({ status: "pending", doneBy: myId, claimedAt: Date.now() }); }); }
+  function reopenFavor(f) { return guarded(function () { return db.doc("favors/" + f.id).update({ status: "open", doneBy: null }); }); }
+  function removeFavor(f) { return guarded(function () { return db.doc("favors/" + f.id).delete(); }); }
+  function confirmFavor(f) {
+    return guarded(async function () {
+      await db.doc("ledger/favor_" + f.id).set({ uid: f.doneBy, delta: f.reward, reason: "favor", ref: f.id, at: Date.now() });
+      await db.doc("favors/" + f.id).update({ status: "done", doneAt: Date.now() });
+    });
+  }
+  function removeChallenge(c) { return guarded(function () { return db.doc("challenges/" + c.id).delete(); }); }
+  function playChallenge(c) {
+    showTab("game");
+    newGame({ type: "challenge", id: c.id, title: c.title, seed: Number(c.seed) || 1 });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- wiring ---------- */
+  $("who-select").addEventListener("change", function () {
+    $("who-custom").hidden = $("who-select").value !== "custom";
+    if (!$("who-custom").hidden) $("who-custom").focus();
+  });
+  $("who-save").addEventListener("click", savePlayerIdentity);
+  $("who-custom").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); savePlayerIdentity(); }
+  });
+
+  $("board").addEventListener("click", function (e) {
+    var b = e.target.closest(".cell");
+    if (b) pick(parseInt(b.getAttribute("data-i"), 10));
+  });
+  $("add").addEventListener("click", addNumbers);
+  $("hint").addEventListener("click", useHint);
+  $("new").addEventListener("click", function () { newGame(); });
+  $("free").addEventListener("click", function () { newGame({ type: "free" }); });
+  $("wallet").addEventListener("click", function () { showTab("fav"); });
+  $("t-game").addEventListener("click", function () { showTab("game"); });
+  $("t-chal").addEventListener("click", function () { showTab("chal"); });
+  $("t-fav").addEventListener("click", function () { showTab("fav"); });
+
+  ["غسل المواعين", "تحضير العشا", "مساج 10 دقايق", "ترتيب الأوضة", "عمل شاي أو قهوة"].forEach(function (t) {
+    $("presets").appendChild(h("button", { type: "button", text: t, onclick: function () { $("f-title").value = t; $("f-title").focus(); } }));
+  });
+
+  $("fav-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("f-title").value.trim();
+    if (!title) { setMsg("اكتب الخدمة المطلوبة."); return; }
+    addFavor(title, parseInt($("f-reward").value, 10) || 1).then(function (okSave) {
+      if (okSave) $("f-title").value = "";
+    });
+  });
+  $("chal-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var title = $("c-title").value.trim();
+    if (!title) { setMsg("اكتب اسم التحدي."); return; }
+    var seed = parseInt($("c-seed").value, 10);
+    if (!(seed > 0)) seed = 100000 + Math.floor(Math.random() * 900000);
+    var stake = $("c-stake").value.trim();
+    guarded(function () {
+      return db.collection("challenges").add({ title: title, stake: stake, seed: seed, by: myId, at: Date.now() });
+    }).then(function (okSave) {
+      if (okSave) { $("c-title").value = ""; $("c-stake").value = ""; $("c-seed").value = ""; }
+    });
+  });
+
+  /* ---------- start ---------- */
+  syncPlayerUI();
+  if (!loadProgress()) {
+    newGame({ type: "free" });
+  } else {
+    renderGame();
+  }
+  drawChallenges();
+  drawFavors();
+
+  function subscribe(name) {
+    db.collection(name).onSnapshot(function (s) {
+      data[name] = s.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
+      loadedCount++;
+      $("sync-state").textContent = "· متصل ومزامن";
+      renderLists();
+    }, function () {
+      $("sync-state").textContent = "· تعذّر الاتصال";
+      setMsg("مش قادر أوصل للبيانات المشتركة دلوقتي.");
+    });
+  }
+
+  (function initFirebase() {
+    if (!window.firebase || !firebaseConfig || !firebaseConfig.apiKey) {
+      $("sync-state").textContent = "· وضع محلي";
+      return;
+    }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      online = true;
+      ["players", "ledger", "favors", "challenges", "results"].forEach(subscribe);
+      setTimeout(function () {
+        if (!loadedCount) setMsg("البيانات المشتركة بتتأخر في التحميل.");
+      }, 10000);
+    } catch (e) {
+      online = false;
+      $("sync-state").textContent = "· وضع محلي";
+      setMsg("حصلت مشكلة في تهيئة Firebase.");
+    }
+  })();
+})();
+</script>
+
+</body></html>
