@@ -44,7 +44,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 .msg { min-height: 1.4em; font-size: .85rem; color: var(--hint); text-align: center; font-weight: 600; }
 .modebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--muted); background: var(--surface); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);}
 .modebar strong { color: var(--fg); }
-.diff-select { font: inherit; font-weight: 600; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.diff-select { font: inherit; font-weight: 600; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer;}
 .scores { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); justify-content: center;}
 .scores b { display: block; font-family: var(--font-num); font-size: 1.15rem; color: var(--fg); font-variant-numeric: tabular-nums; text-align: center;}
 .digits { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; direction: ltr; }
@@ -202,14 +202,14 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 
   <footer class="ver-footer">
     <span>Ten Pair</span>
-    <span id="app-version">v3.5</span>
+    <span id="app-version">v4.0</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = "v3.5";
+  var APP_VERSION = "v4.0";
   var W = 9, MAX_ADDS = 5;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -236,7 +236,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   var data = { ledger: [], favors: [], challenges: [], results: [], players: [] };
   var firebaseUid = null;
 
-  var PROGRESS_KEY = "tenpair-progress-v3";
+  var PROGRESS_KEY = "tenpair-progress-v4";
   var PLAYER_KEY = "tenpair-player-v2";
 
   var cheers = ["عاش", "يا حلاوتك", "اوباااااا", "توحفااه", "براحة علينا", "الله عليكي يا أبلة ثلمة", "رؤؤؤعة", "تحياتي", "بطاطا فخور بيك", "كده يبقى تمام", "شغل عالي"];
@@ -268,7 +268,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     try {
       var all = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
       if (all.lastDiff) diff = all.lastDiff;
-      $("diff-select").value = diff;
+      if ($("diff-select")) $("diff-select").value = diff;
       
       var p = all[diff];
       if (!p || !Array.isArray(p.g) || !p.g.length) return false;
@@ -328,16 +328,6 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     if (!id) return "لاعب";
     if (id === myId) return (myName || names[id] || "أنا") + " (أنا)";
     return names[id] || "الطرف الآخر";
-  }
-
-  function rng(seed) {
-    var a = seed >>> 0;
-    return function () {
-      a |= 0; a = a + 0x6D2B79F5 | 0;
-      var t = Math.imul(a ^ a >>> 15, 1 | a);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
   }
 
   function balance(uid) {
@@ -581,12 +571,9 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     
     if (!active.length) {
       score = Math.floor(score * 1.5);
-      adds += 5; // +5 إضافات عند الفوز
+      adds += 5;
       showCheer();
       setMsg("🎉 عاش! فضيت اللوحة! نتيجتك اتضربت في 1.5 واتضافلك 5 إضافات.");
-      active = []; // reset active list to trigger new game next time?
-      // بدل ما نعمل جيم جديد، خلينا نفضل في نفس اللعبة بس نظيف الأرقام
-      g = []; // عشان نبدأ من جديد بس بنفس الإضافات
       g = generateNumbers(30);
       saveProgress();
       renderGame();
@@ -616,8 +603,8 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 
   function showTab(name) {
     ["game", "chal", "fav"].forEach(function (n) {
-      $("p-" + n).hidden = n !== name;
-      $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
+      if ($("p-" + n)) $("p-" + n).hidden = n !== name;
+      if ($("t-" + n)) $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
     });
   }
 
@@ -818,10 +805,14 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     if (b) pick(parseInt(b.getAttribute("data-i"), 10));
   });
   
+  // ربط زرار الصعوبة
   $("diff-select").addEventListener("change", function(e) {
     diff = e.target.value;
-    if (!loadProgress()) newGame();
-    else renderGame();
+    if (!loadProgress()) {
+      newGame();
+    } else {
+      renderGame();
+    }
   });
 
   $("add").addEventListener("click", addNumbers);
@@ -829,6 +820,8 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   $("undo").addEventListener("click", undoMove);
   $("new").addEventListener("click", newGame);
   $("wallet").addEventListener("click", function () { showTab("fav"); });
+  
+  // ربط التابات
   $("t-game").addEventListener("click", function () { showTab("game"); });
   $("t-chal").addEventListener("click", function () { showTab("chal"); });
   $("t-fav").addEventListener("click", function () { showTab("fav"); });
