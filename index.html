@@ -3,33 +3,37 @@
 <head>
 <meta charset=utf8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ten Pair - تحدي الأزواج</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<title>بيتنا</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=Cairo:wght@500;700&display=swap">
 <style>
 :root {
   --bg: #EDF0F3; --surface: #FFFFFF; --fg: #14202B; --muted: #5E6B78; --line: #D3D9DF;
   --accent: #1F6FEB; --accent-fg: #FFFFFF; --hint: #E39B00; --bad: #D64545; --good: #1E8E5A;
+  --lum: 42%;
   --font-num: "Space Grotesk", ui-rounded, system-ui, sans-serif;
-  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --font-ui: "Cairo", "Inter", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #10161C; --surface: #18212A; --fg: #E6ECF1; --muted: #93A1AE; --line: #2A3641;
     --accent: #5B9BFF; --accent-fg: #08121F; --hint: #F5B93A; --bad: #F07070; --good: #4CC38A;
+    --lum: 68%;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #10161C; --surface: #18212A; --fg: #E6ECF1; --muted: #93A1AE; --line: #2A3641;
   --accent: #5B9BFF; --accent-fg: #08121F; --hint: #F5B93A; --bad: #F07070; --good: #4CC38A;
+  --lum: 68%;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); padding-block: 16px 40px; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-ui); padding-block: 16px 40px; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
 .wrap { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-h1 { margin: 0; font-family: var(--font-num); font-size: 1.5rem; letter-spacing: .01em; }
-h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 8px;}
+h1 { margin: 0; font-family: var(--font-ui); font-size: 1.6rem; cursor: pointer; background: linear-gradient(90deg, #1F6FEB, #B14BF0, #F0508A); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 8px; }
 .chip { font: inherit; font-size: .9rem; font-weight: 700; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 .chip b { font-family: var(--font-num); font-size: 1.1rem; margin-inline-start: 6px; color: var(--accent); }
 .who-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .84rem; }
@@ -37,33 +41,76 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 .who-bar strong { color: var(--fg); }
 .who-pick { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; min-width: 200px; }
 .who-pick input { font: inherit; font-size: .9rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; flex: 1; min-width: 110px; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
-.tab { font: inherit; font-weight: 600; font-size: .9rem; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 4px; cursor: pointer; }
+.tabs { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); border-bottom: 1px solid var(--line); }
+.tab { position: relative; font: inherit; font-weight: 700; font-size: .95rem; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 4px; cursor: pointer; touch-action: manipulation; }
 .tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.nbadge { display: inline-block; min-width: 20px; height: 20px; line-height: 20px; padding: 0 6px; margin-inline-start: 6px; border-radius: 10px; background: var(--bad); color: #fff; font-family: var(--font-num); font-size: .75rem; }
 .page { display: flex; flex-direction: column; gap: 14px; }
-.msg { min-height: 1.4em; font-size: .85rem; color: var(--hint); text-align: center; font-weight: 600; }
-.modebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--muted); background: var(--surface); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);}
-.modebar strong { color: var(--fg); }
-.diff-select { font: inherit; font-weight: 600; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer;}
-.scores { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); justify-content: center;}
-.scores b { display: block; font-family: var(--font-num); font-size: 1.15rem; color: var(--fg); font-variant-numeric: tabular-nums; text-align: center;}
+.msg { min-height: 1.4em; font-size: .85rem; color: var(--hint); text-align: center; font-weight: 700; }
+
+/* menu */
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mod { font: inherit; text-align: center; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.04); transition: transform .12s, border-color .15s; touch-action: manipulation; }
+.mod:hover:not(:disabled) { border-color: var(--accent); }
+.mod:active:not(:disabled) { transform: scale(.97); }
+.mod:disabled { opacity: .55; cursor: not-allowed; }
+.mod .ico { font-size: 2.2rem; line-height: 1; }
+.mod .ttl { font-weight: 700; font-size: 1.05rem; }
+.mod .dsc { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+.notice { font: inherit; width: 100%; text-align: center; font-weight: 700; font-size: .9rem; color: var(--hint); background: color-mix(in srgb, var(--hint) 12%, var(--surface)); border: 1px solid var(--hint); border-radius: 10px; padding: 10px; cursor: pointer; }
+.modhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.modhead strong { font-size: 1.05rem; }
+
+/* game */
+.modebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--muted); background: var(--surface); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); }
+.diff-select { font: inherit; font-weight: 700; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.diff-select:disabled { opacity: .6; cursor: not-allowed; }
+.dinfo { font-size: .76rem; color: var(--muted); text-align: center; line-height: 1.6; }
+.scores { display: flex; gap: 14px; font-size: .78rem; color: var(--muted); justify-content: center; }
+.scores b { display: block; font-family: var(--font-num); font-size: 1.15rem; color: var(--fg); font-variant-numeric: tabular-nums; text-align: center; }
+.scores b.bump { animation: bump .38s ease-out; }
+@keyframes bump { 40% { transform: scale(1.45); color: var(--good); } }
+#combo-box b { color: var(--hint); animation: bump .38s ease-out; }
+.chalbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .82rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px dashed var(--accent); }
+.chalbar .cb-btns { display: flex; gap: 6px; }
+
 .digits { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; direction: ltr; }
-.digits span { text-align: center; font-family: var(--font-num); font-weight: 700; font-size: .95rem; padding: 4px 0; border-bottom: 2px solid var(--accent); color: var(--fg); }
-.digits span.done { color: var(--muted); border-color: var(--line); text-decoration: line-through; opacity: .6; }
-.board { direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; min-height: 180px; position: relative;}
-.cell { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); font-family: var(--font-num); font-weight: 500; font-size: clamp(1.25rem, 6.4vw, 1.9rem); font-variant-numeric: tabular-nums; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.digits span { --h: 210; text-align: center; font-family: var(--font-num); font-weight: 700; font-size: .95rem; padding: 4px 0; border-radius: 6px; color: hsl(var(--h) 78% var(--lum)); background: hsl(var(--h) 85% 55% / .12); transition: opacity .2s; }
+.digits span.done { color: var(--muted); background: transparent; text-decoration: line-through; opacity: .5; }
+
+.board-wrap { position: relative; }
+.board { direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 180px; }
+.board.shake { animation: boardShake .38s; }
+@keyframes boardShake { 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(3px, -1px); } }
+.fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; direction: ltr; }
+.fx-float { position: absolute; font-family: var(--font-num); font-weight: 700; white-space: nowrap; text-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.fx-p { position: absolute; border-radius: 50%; }
+.fx-conf { position: absolute; border-radius: 2px; }
+
+.cell { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  --h: 210; color: hsl(var(--h) 78% var(--lum)); background: hsl(var(--h) 85% 55% / .09);
+  font-family: var(--font-num); font-weight: 700; font-size: clamp(1.25rem, 6.4vw, 1.9rem); font-variant-numeric: tabular-nums; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .12s, background .15s, box-shadow .15s; }
 .cell:nth-child(9n) { border-right: 0; }
-.cell.empty { cursor: default; }
-.cell.sel { background: var(--accent); color: var(--accent-fg); }
+.cell.empty { cursor: default; background: transparent; }
+.cell.sel { background: hsl(var(--h) 78% var(--lum)); color: var(--surface); transform: scale(1.12); z-index: 2; border-radius: 8px; box-shadow: 0 4px 14px hsl(var(--h) 80% 50% / .55); }
 .cell.hint { box-shadow: inset 0 0 0 3px var(--hint); animation: pulse .7s ease-in-out 3; }
-.cell.bad { animation: shake .25s; color: var(--bad); }
+.cell.bad { animation: shake .25s; }
+.cell.matching { z-index: 3; background: hsl(var(--h) 78% var(--lum)); color: var(--surface); animation: matchPop .3s ease-in forwards; pointer-events: none; }
+.cell.appear { animation: appear .3s cubic-bezier(.2, 1.4, .4, 1) both; }
+.cell.rowflash { animation: rowFlash .5s ease-out; }
 @keyframes pulse { 50% { background: color-mix(in srgb, var(--hint) 25%, transparent); } }
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-.status { min-height: 2.6em; font-size: .92rem; color: var(--muted); line-height: 1.5; text-align: center;}
-.status.win { color: var(--good); font-weight: 600; }
-.status.lose { color: var(--bad); font-weight: 600; }
+@keyframes matchPop { 0% { transform: scale(1); } 35% { transform: scale(1.45) rotate(-8deg); } 100% { transform: scale(.1) rotate(25deg); opacity: 0; } }
+@keyframes appear { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rowFlash { 0% { background: transparent; } 30% { background: hsl(48 95% 55% / .8); } 100% { background: hsl(48 95% 55% / 0); } }
+
+.status { min-height: 2.6em; font-size: .92rem; color: var(--muted); line-height: 1.5; text-align: center; }
+.status.win { color: var(--good); font-weight: 700; }
+.status.lose { color: var(--bad); font-weight: 700; }
 .actions { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
-.btn { position: relative; font: inherit; font-weight: 600; font-size: .9rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 6px; cursor: pointer; transition: transform 0.1s; }
+.btn { position: relative; font: inherit; font-weight: 700; font-size: .9rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 6px; cursor: pointer; transition: transform 0.1s; touch-action: manipulation; }
+.btn small { display: block; font-size: .7rem; color: var(--bad); font-weight: 400; }
 .btn:active:not(:disabled) { transform: scale(0.96); }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -73,35 +120,40 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 .btn.pulse { animation: btnPulse 1.5s infinite; border-color: var(--accent); color: var(--accent); }
 @keyframes btnPulse { 0% { box-shadow: 0 0 0 0 rgba(31, 111, 235, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(31, 111, 235, 0); } 100% { box-shadow: 0 0 0 0 rgba(31, 111, 235, 0); } }
 .badge { position: absolute; top: -8px; inset-inline-start: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--fg); color: var(--bg); font-family: var(--font-num); font-size: .78rem; line-height: 22px; text-align: center; }
+.rules { text-align: center; font-size: .8rem; color: var(--muted); line-height: 1.7; }
+
 .form { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
-.form label { font-size: .85rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; font-weight: 600;}
+.form label { font-size: .85rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 .form input, .form select { font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; width: 100%; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.seg button { font: inherit; font-size: .85rem; font-weight: 600; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
+.seg button { font: inherit; font-size: .85rem; font-weight: 700; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--fg); border-color: var(--accent); }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .presets button { font: inherit; font-size: .8rem; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
-.list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px;}
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+.list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
 .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .card .title { font-weight: 700; font-size: 1.05rem; }
 .card .meta { font-size: .8rem; color: var(--muted); line-height: 1.5; }
 .card .row { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; }
 .card .row .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; }
-.card .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;}
-.settle-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px dashed var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 5%, var(--surface)); margin-top: 8px;}
-.settle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85rem; font-weight: 600;}
-.settle-row select, .settle-row input { font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px; flex: 1;}
-.pill { font-size: .75rem; font-weight: 600; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.pill.good { color: var(--good); border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent);}
-.pill.warn { color: var(--hint); border-color: var(--hint); background: color-mix(in srgb, var(--hint) 10%, transparent);}
-.pill.bad { color: var(--bad); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent);}
-.empty-note { font-size: .9rem; color: var(--muted); line-height: 1.7; padding: 10px; text-align: center; background: var(--surface); border-radius: 8px; border: 1px solid var(--line);}
-.pop-msg { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-fg); padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 1.2rem; font-family: var(--font-num); box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.3s, transform 0.3s;}
+.card .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; align-items: center; }
+.res { display: flex; justify-content: space-between; font-size: .85rem; padding: 4px 8px; border-radius: 6px; background: var(--bg); }
+.res b { font-family: var(--font-num); }
+.verdict { font-size: .85rem; font-weight: 700; color: var(--good); text-align: center; }
+.settle-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px dashed var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 5%, var(--surface)); margin-top: 8px; }
+.settle-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85rem; font-weight: 700; }
+.settle-row select, .settle-row input { font: inherit; font-size: .9rem; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px; flex: 1; }
+.pill { font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.good { color: var(--good); border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.pill.warn { color: var(--hint); border-color: var(--hint); background: color-mix(in srgb, var(--hint) 10%, transparent); }
+.pill.bad { color: var(--bad); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.empty-note { font-size: .9rem; color: var(--muted); line-height: 1.7; padding: 10px; text-align: center; background: var(--surface); border-radius: 8px; border: 1px solid var(--line); }
+.pop-msg { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-fg); padding: 12px 24px; border-radius: 999px; font-weight: 700; font-size: 1.2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.3s, transform 0.3s; }
 .pop-msg.show { opacity: 1; transform: translateX(-50%) translateY(-10px) scale(1.05); }
 .ver-footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-num); font-size: .76rem; color: var(--muted); }
-.copy-btn { font: inherit; font-size: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; color: var(--fg); margin-inline-start: 6px; font-weight: 600;}
-@media (prefers-reduced-motion: reduce) { .cell.hint, .cell.bad, .btn.pulse { animation: none; } }
+.copy-btn { font: inherit; font-size: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; color: var(--fg); margin-inline-start: 6px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .cell.hint, .cell.bad, .btn.pulse, .cell.appear, .cell.rowflash, .board.shake, .scores b.bump { animation: none; } .cell.matching { animation-duration: .01s; } }
 </style>
 </head>
 <body>
@@ -110,7 +162,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 
 <div class="wrap" lang="ar" dir="rtl">
   <header>
-    <h1>Ten Pair</h1>
+    <h1 id="app-title">بيتنا</h1>
     <button class="chip" id="wallet" type="button">الجنيهات<b id="walletn">0</b></button>
   </header>
 
@@ -127,59 +179,97 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     </div>
   </div>
 
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-game" aria-selected="true" type="button">لعبة</button>
-    <button class="tab" role="tab" id="t-chal" aria-selected="false" type="button">تحديات</button>
-    <button class="tab" role="tab" id="t-fav" aria-selected="false" type="button">خدمات</button>
-  </div>
   <div class="msg" id="msg" role="status"></div>
 
-  <section class="page" id="p-game">
-    <div class="modebar">
-      <div>
-        <select id="diff-select" class="diff-select">
-          <option value="easy">سهل (20 رقم)</option>
-          <option value="medium" selected>متوسط (30 رقم)</option>
-          <option value="hard">صعب (45 رقم)</option>
+  <!-- التنقل العام (بيختفي جوه أي موديول) -->
+  <div class="tabs" id="nav" role="tablist" style="--n:2">
+    <button class="tab" role="tab" id="n-home" aria-selected="true" type="button">الرئيسية</button>
+    <button class="tab" role="tab" id="n-favors" aria-selected="false" type="button">الخدمات<span class="nbadge" id="fav-badge" hidden>0</span></button>
+  </div>
+
+  <!-- الرئيسية: المينيو -->
+  <section class="page" id="v-home">
+    <button class="notice" id="home-notice" type="button" hidden></button>
+    <h2>عايز تعمل إيه؟</h2>
+    <div class="menu" id="menu-grid"></div>
+  </section>
+
+  <!-- موديول اللعبة -->
+  <section class="page" id="v-game" hidden>
+    <div class="modhead">
+      <button class="btn sm" id="back" type="button">→ الرئيسية</button>
+      <strong>Ten Pair</strong>
+    </div>
+    <div class="tabs" role="tablist" style="--n:2">
+      <button class="tab" role="tab" id="t-play" aria-selected="true" type="button">لعبة</button>
+      <button class="tab" role="tab" id="t-chal" aria-selected="false" type="button">تحديات</button>
+    </div>
+
+    <div class="page" id="p-play">
+      <div class="chalbar" id="chal-bar" hidden>
+        <span id="chal-info"></span>
+        <span class="cb-btns">
+          <button class="btn sm primary" id="chal-send" type="button" hidden>ابعت النتيجة</button>
+          <button class="btn sm" id="chal-exit" type="button">خروج للعب الحر</button>
+        </span>
+      </div>
+      <div class="modebar">
+        <select id="diff-select" class="diff-select" aria-label="الصعوبة">
+          <option value="easy">سهل</option>
+          <option value="medium" selected>متوسط</option>
+          <option value="hard">صعب</option>
         </select>
+        <div class="scores">
+          <div id="combo-box" hidden>كومبو<b id="combo">×2</b></div>
+          <div>النقاط<b id="score">0</b></div>
+          <div>أعلى نتيجة<b id="best">0</b></div>
+        </div>
       </div>
-      <div class="scores">
-        <div>النقاط<b id="score">0</b></div>
-        <div>أعلى نتيجة<b id="best">0</b></div>
+      <div class="dinfo" id="diff-desc"></div>
+
+      <div class="digits" id="digits" aria-label="الأرقام المتبقية"></div>
+      <div class="board-wrap">
+        <div class="board" id="board" role="grid" aria-label="لوحة اللعبة"></div>
+        <div class="fx" id="fx" aria-hidden="true"></div>
       </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="add" type="button">إضافة أرقام<span class="badge" id="addn">5</span></button>
+        <button class="btn" id="hint" type="button">تلميح<small id="hint-cost"></small></button>
+        <button class="btn" id="undo" type="button">تراجع<small id="undo-cost"></small></button>
+        <button class="btn danger" id="new" type="button">من الأول</button>
+      </div>
+      <div class="rules" id="rules"></div>
     </div>
-    
-    <div class="digits" id="digits" aria-label="الأرقام المتبقية" style="margin-top:10px;"></div>
-    <div class="board" id="board" role="grid" aria-label="لوحة اللعبة"></div>
-    <div class="status" id="status" role="status"></div>
-    
-    <div class="actions" style="margin-top:10px;">
-      <button class="btn primary" id="add" type="button">إضافة أرقام<span class="badge" id="addn">5</span></button>
-      <button class="btn" id="hint" type="button">جنيه<span class="badge" id="hintn">0</span></button>
-      <button class="btn" id="undo" type="button">تراجع<br><span style="font-size:0.7rem; color:var(--bad); font-weight:normal;">(-1 جنيه)</span></button>
-      <button class="btn danger" id="new" type="button">من الأول</button>
+
+    <div class="page" id="p-chal" hidden>
+      <h2>تحدي جديد</h2>
+      <form class="form" id="chal-form">
+        <label for="c-title">اسم التحدي
+          <input id="c-title" maxlength="60" placeholder="مثلاً: تحدي الجمعة" autocomplete="off">
+        </label>
+        <label for="c-stake">الخسران يعمل إيه؟
+          <input id="c-stake" maxlength="80" placeholder="مثلاً: يعمل العشا" autocomplete="off">
+        </label>
+        <label for="c-diff">الصعوبة
+          <select id="c-diff">
+            <option value="easy">سهل</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="hard">صعب</option>
+          </select>
+        </label>
+        <label for="c-seed">كود اللوحة (اختياري، لو سبته فاضي هيتولد رقم)
+          <input id="c-seed" inputmode="numeric" maxlength="9" placeholder="123456" autocomplete="off">
+        </label>
+        <button class="btn primary" type="submit" id="c-go">ضيف التحدي</button>
+      </form>
+      <div class="list" id="chal-list"></div>
     </div>
-    <div class="rules" style="text-align:center; font-size:0.8rem; color:var(--muted); margin-top:10px;">اختار رقمين متساويين أو مجموعهم 10. لازم يكونوا في نفس الصف أو العمود أو قُطري، ومفيش بينهم غير خانات فاضية.</div>
   </section>
 
-  <section class="page" id="p-chal" hidden>
-    <h2>تحدي جديد</h2>
-    <form class="form" id="chal-form">
-      <label for="c-title">اسم التحدي
-        <input id="c-title" maxlength="60" placeholder="مثلاً: تحدي الجمعة" autocomplete="off">
-      </label>
-      <label for="c-stake">الخسران يعمل إيه؟
-        <input id="c-stake" maxlength="80" placeholder="مثلاً: يعمل العشا" autocomplete="off">
-      </label>
-      <label for="c-seed">كود اللوحة (اختياري، لو سبته فاضي هيتولد رقم)
-        <input id="c-seed" inputmode="numeric" maxlength="9" placeholder="123456" autocomplete="off">
-      </label>
-      <button class="btn primary" type="submit" id="c-go">ضيف التحدي</button>
-    </form>
-    <div class="list" id="chal-list"></div>
-  </section>
-
-  <section class="page" id="p-fav" hidden>
+  <!-- الخدمات (نظام الجنيهات العام) -->
+  <section class="page" id="v-favors" hidden>
     <h2>اتفاق جنيهات</h2>
     <form class="form" id="fav-form">
       <div class="seg" role="group" aria-label="طريقة الاتفاق">
@@ -201,18 +291,17 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   </section>
 
   <footer class="ver-footer">
-    <span>Ten Pair</span>
-    <span id="app-version">v4.0</span>
+    <span>بيتنا</span>
+    <span id="app-version">v5.0</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = "v4.0";
-  var W = 9, MAX_ADDS = 5;
+  var APP_VERSION = "v5.0";
+  var W = 9, HISTORY_MAX = 30, COMBO_MS = 4000;
   var $ = function (id) { return document.getElementById(id); };
-
   if ($("app-version")) $("app-version").textContent = APP_VERSION;
 
   var firebaseConfig = {
@@ -225,72 +314,85 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     measurementId: "G-FGNT5EHK30"
   };
 
-  var g = [], adds = MAX_ADDS, hintsUsed = 0, score = 0, sel = null, hintPair = null, over = false, submitted = false, hintBusy = false, localHints = 3, best = 0;
-  var history = [];
+  // ---------- الصعوبة (قواعد حقيقية مش بس عدد أرقام) ----------
+  var DIFFS = {
+    easy:   { label: "سهل",   count: 28, adds: 7, diagonal: true,  paired: true,  hint: 1, undo: 1, mult: 1 },
+    medium: { label: "متوسط", count: 36, adds: 5, diagonal: true,  paired: false, hint: 1, undo: 1, mult: 1.5 },
+    hard:   { label: "صعب",   count: 45, adds: 3, diagonal: false, paired: false, hint: 2, undo: 2, mult: 2 }
+  };
+  var DIGIT_HUE = [0, 205, 145, 28, 275, 335, 175, 48, 5, 235];
+  var cheers = ["عاش", "يا حلاوتك", "اوباااااا", "توحفااه", "براحة علينا", "الله عليكي يا أبلة ثلمة", "رؤؤؤعة", "تحياتي", "بطاطا فخور بيك", "كده يبقى تمام", "شغل عالي"];
+
+  // ---------- الحالة ----------
+  var g = [], adds = 5, hintsUsed = 0, score = 0, sel = null, hintPair = null;
+  var over = false, won = false, submitted = false, hintBusy = false, animating = false;
+  var undoStack = [], combo = 0, lastMatchAt = 0, comboTimer = null;
   var mode = { type: "free" };
-  var diff = "medium";
-  var offerDir = "request_for_me";
-  var editingIdentity = false;
-  var db = null, myId = null, myName = "", online = false, canWrite = true, renderToken = 0, loadedCount = 0;
+  var diff = "medium", freeDiff = "medium";
+  var rng = null, newFrom = null, flashRows = null;
+  var moveCache = null, moveValid = false;
+  var view = "home", gameTab = "play";
+  var offerDir = "request_for_me", editingIdentity = false;
+  var db = null, myId = null, myName = "", online = false, canWrite = true, renderToken = 0;
   var names = {};
   var data = { ledger: [], favors: [], challenges: [], results: [], players: [] };
   var firebaseUid = null;
+  var localCoins = 3, bests = {};
 
-  var PROGRESS_KEY = "tenpair-progress-v4";
+  var PROGRESS_KEY = "tenpair-progress-v5";
   var PLAYER_KEY = "tenpair-player-v2";
+  var COINS_KEY = "tenpair-localcoins";
+  var BESTS_KEY = "tenpair-bests";
 
-  var cheers = ["عاش", "يا حلاوتك", "اوباااااا", "توحفااه", "براحة علينا", "الله عليكي يا أبلة ثلمة", "رؤؤؤعة", "تحياتي", "بطاطا فخور بيك", "كده يبقى تمام", "شغل عالي"];
-
-  try { best = parseInt(localStorage.getItem("tenpair-best"), 10) || 0; } catch (e) {}
+  try { var lc = parseInt(localStorage.getItem(COINS_KEY), 10); if (!isNaN(lc)) localCoins = lc; } catch (e) {}
+  try { bests = JSON.parse(localStorage.getItem(BESTS_KEY) || "{}") || {}; } catch (e) { bests = {}; }
+  try {
+    var oldBest = parseInt(localStorage.getItem("tenpair-best"), 10);
+    if (oldBest && !bests.medium) bests.medium = oldBest;
+  } catch (e) {}
   try {
     var savedPlayer = JSON.parse(localStorage.getItem(PLAYER_KEY) || "null");
-    if (savedPlayer && savedPlayer.id && savedPlayer.name) {
-      myId = savedPlayer.id;
-      myName = savedPlayer.name;
-      names[myId] = myName;
-    }
+    if (savedPlayer && savedPlayer.id && savedPlayer.name) { myId = savedPlayer.id; myName = savedPlayer.name; names[myId] = myName; }
   } catch (e) {}
 
+  // ---------- random (seeded للتحديات) ----------
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function rand() { return rng ? rng() : Math.random(); }
+
+  // ---------- حفظ/تحميل ----------
+  function modeKey() { return mode.type === "chal" ? "chal-" + mode.id : "free-" + diff; }
+  function readAll() { try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}") || {}; } catch (e) { return {}; } }
   function saveProgress() {
     try {
-      var all = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
-      if (!all[diff]) all[diff] = {};
-      all[diff] = {
-        g: g, adds: adds, hintsUsed: hintsUsed, score: score,
-        localHints: localHints, over: over, submitted: submitted, mode: mode, history: history, savedAt: Date.now()
-      };
-      all.lastDiff = diff;
+      var all = readAll();
+      all[modeKey()] = { g: g, adds: adds, hintsUsed: hintsUsed, score: score, over: over, won: won, submitted: submitted, undo: undoStack, savedAt: Date.now() };
+      if (mode.type === "free") all.lastDiff = diff;
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
     } catch (e) {}
   }
-
   function loadProgress() {
-    try {
-      var all = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
-      if (all.lastDiff) diff = all.lastDiff;
-      if ($("diff-select")) $("diff-select").value = diff;
-      
-      var p = all[diff];
-      if (!p || !Array.isArray(p.g) || !p.g.length) return false;
-      var cleanG = p.g.map(function (v) { return (typeof v === "number" && v >= 1 && v <= 9) ? v : null; });
-      if (!cleanG.some(function (v) { return v !== null; })) return false;
-      g = cleanG;
-      adds = (typeof p.adds === "number") ? p.adds : MAX_ADDS;
-      hintsUsed = (typeof p.hintsUsed === "number") ? p.hintsUsed : 0;
-      score = (typeof p.score === "number") ? p.score : 0;
-      localHints = (typeof p.localHints === "number") ? p.localHints : 3;
-      over = !!p.over;
-      submitted = !!p.submitted;
-      history = Array.isArray(p.history) ? p.history : [];
-      mode = { type: "free" };
-      sel = null;
-      hintPair = null;
-      return true;
-    } catch (e) {
-      return false;
-    }
+    var p = readAll()[modeKey()];
+    if (!p || !Array.isArray(p.g)) return false;
+    var cleanG = p.g.map(function (v) { return (typeof v === "number" && v >= 1 && v <= 9) ? v : null; });
+    if (!p.won && !cleanG.some(function (v) { return v !== null; })) return false;
+    g = cleanG;
+    adds = typeof p.adds === "number" ? p.adds : DIFFS[diff].adds;
+    hintsUsed = p.hintsUsed || 0; score = p.score || 0;
+    over = !!p.over; won = !!p.won; submitted = !!p.submitted;
+    undoStack = Array.isArray(p.undo) ? p.undo : [];
+    sel = null; hintPair = null; combo = 0; newFrom = null; flashRows = null; touch();
+    return true;
   }
+  function capUndo() { while (undoStack.length > HISTORY_MAX) undoStack.shift(); }
 
+  // ---------- helpers ----------
   function h(tag, props, kids) {
     var e = document.createElement(tag), k;
     props = props || {};
@@ -300,68 +402,37 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), props[k]);
       else e.setAttribute(k, props[k]);
     }
-    (kids || []).forEach(function (c) {
-      if (c == null) return;
-      e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
-    });
+    (kids || []).forEach(function (c) { if (c == null) return; e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
     return e;
   }
-
   var msgTimer = null;
   function setMsg(t) {
     if (!$("msg")) return;
     $("msg").textContent = t || "";
     clearTimeout(msgTimer);
-    if (t) msgTimer = setTimeout(function () { if ($("msg")) $("msg").textContent = ""; }, 4000);
+    if (t) msgTimer = setTimeout(function () { if ($("msg")) $("msg").textContent = ""; }, 4500);
   }
-  
   function showCheer() {
-    var p = $("pop-msg");
-    if (!p) return;
-    var txt = cheers[Math.floor(Math.random() * cheers.length)];
-    p.textContent = txt;
+    var p = $("pop-msg"); if (!p) return;
+    p.textContent = cheers[Math.floor(Math.random() * cheers.length)];
     p.classList.add("show");
-    setTimeout(function(){ p.classList.remove("show"); }, 1200);
+    setTimeout(function () { p.classList.remove("show"); }, 1200);
   }
-
   function nameOf(id) {
     if (!id) return "لاعب";
     if (id === myId) return (myName || names[id] || "أنا") + " (أنا)";
     return names[id] || "الطرف الآخر";
   }
-
   function balance(uid) {
     if (!uid) return 0;
     var s = 0;
     data.ledger.forEach(function (l) { if (l.uid === uid) s += Number(l.delta) || 0; });
     return s;
   }
-  function hintsAvail() { return (online && myId) ? balance(myId) : localHints; }
+  function coins() { return (online && myId) ? balance(myId) : localCoins; }
   function byTime(a, b) { return (b.at || 0) - (a.at || 0); }
-
-  function syncPlayerUI() {
-    var hasIdentity = !!(myId && myName);
-    if (hasIdentity && !editingIdentity) {
-      $("who-intro").textContent = "أنت:";
-      $("who-label").hidden = false;
-      $("who-label").textContent = myName;
-      $("who-input").hidden = true;
-      $("who-save").hidden = true;
-      $("who-edit").hidden = false;
-    } else {
-      $("who-intro").textContent = hasIdentity ? "تغيير اسمك:" : "أنت مين؟ اكتب اسمك:";
-      $("who-label").hidden = true;
-      $("who-input").hidden = false;
-      $("who-input").value = myName || "";
-      $("who-save").hidden = false;
-      $("who-edit").hidden = !hasIdentity;
-    }
-  }
-
   function copyToClipboard(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     var ta = document.createElement("textarea");
     ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
@@ -369,22 +440,93 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     document.body.removeChild(ta);
     return Promise.resolve();
   }
-
-  async function savePlayerIdentity() {
-    var rawName = $("who-input").value.trim();
-    if (!rawName) { setMsg("اكتب اسمك الأول."); $("who-input").focus(); return; }
-    var pid = firebaseUid || myId || ("u_" + Math.random().toString(36).slice(2, 10));
-
-    myId = pid; myName = rawName; names[pid] = rawName; editingIdentity = false;
-    try { localStorage.setItem(PLAYER_KEY, JSON.stringify({ id: pid, name: rawName })); } catch (e) {}
-
-    syncPlayerUI(); renderGame(); renderLists(); setMsg("تم تسجيل اسمك: " + rawName);
-
-    if (online && db) {
-      try { await db.doc("players/" + pid).set({ name: rawName, updatedAt: Date.now() }, { merge: true }); } catch (e) {}
+  async function spend(cost, reason) {
+    if (online && myId && db) {
+      await db.collection("ledger").add({ uid: myId, delta: -cost, reason: reason, at: Date.now() });
+    } else {
+      localCoins -= cost;
+      try { localStorage.setItem(COINS_KEY, String(localCoins)); } catch (e) {}
     }
   }
 
+  // ---------- المؤثرات (animations) ----------
+  function fxOn() {
+    if (!document.body.animate) return false;
+    return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function hueColor(v) { return "hsl(" + (DIGIT_HUE[v] != null ? DIGIT_HUE[v] : 210) + " 85% 58%)"; }
+  function cellCenter(i) {
+    var n = $("board").children[i], fx = $("fx");
+    if (!n || !fx) return null;
+    var r = n.getBoundingClientRect(), w = fx.getBoundingClientRect();
+    return { x: r.left - w.left + r.width / 2, y: r.top - w.top + r.height / 2 };
+  }
+  function burst(p, color, n) {
+    if (!p || !fxOn()) return;
+    var fx = $("fx");
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement("div"), s = 5 + Math.random() * 5;
+      d.className = "fx-p";
+      d.style.cssText = "left:" + p.x + "px;top:" + p.y + "px;width:" + s + "px;height:" + s + "px;background:" + color;
+      fx.appendChild(d);
+      var ang = Math.random() * Math.PI * 2, dist = 26 + Math.random() * 42;
+      (function (el) {
+        el.animate([
+          { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+          { transform: "translate(calc(-50% + " + Math.cos(ang) * dist + "px), calc(-50% + " + Math.sin(ang) * dist + "px)) scale(.2)", opacity: 0 }
+        ], { duration: 450 + Math.random() * 350, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = function () { el.remove(); };
+      })(d);
+    }
+  }
+  function floatText(x, y, text, color, size) {
+    if (!fxOn()) return;
+    var d = document.createElement("div");
+    d.className = "fx-float";
+    d.textContent = text;
+    d.style.cssText = "left:" + x + "px;top:" + y + "px;color:" + color + ";font-size:" + (size || 1.15) + "rem";
+    $("fx").appendChild(d);
+    d.animate([
+      { transform: "translate(-50%,-50%) scale(.5)", opacity: 0 },
+      { transform: "translate(-50%,-90%) scale(1.25)", opacity: 1, offset: .25 },
+      { transform: "translate(-50%,-230%) scale(1)", opacity: 0 }
+    ], { duration: 950, easing: "ease-out" }).onfinish = function () { d.remove(); };
+  }
+  function confetti(n) {
+    if (!fxOn()) return;
+    var fx = $("fx"), w = fx.clientWidth || 300, hh = fx.clientHeight || 300;
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement("div");
+      d.className = "fx-conf";
+      d.style.cssText = "left:" + Math.random() * w + "px;top:-12px;width:" + (6 + Math.random() * 6) + "px;height:" + (8 + Math.random() * 8) + "px;background:" + hueColor(1 + Math.floor(Math.random() * 9));
+      fx.appendChild(d);
+      (function (el) {
+        el.animate([
+          { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+          { transform: "translateY(" + (hh + 30) + "px) rotate(" + (360 + Math.random() * 540) + "deg)", opacity: .9 }
+        ], { duration: 1100 + Math.random() * 1100, delay: Math.random() * 350, easing: "cubic-bezier(.3,.6,.5,1)", fill: "backwards" }).onfinish = function () { el.remove(); };
+      })(d);
+    }
+  }
+  function shakeBoard() {
+    if (!fxOn()) return;
+    var b = $("board"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+    setTimeout(function () { b.classList.remove("shake"); }, 420);
+  }
+  function bumpScore() {
+    var s = $("score"); s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
+  }
+  function updateCombo() {
+    $("combo-box").hidden = combo < 2;
+    $("combo").textContent = "×" + combo;
+  }
+  function armComboTimer() {
+    clearTimeout(comboTimer);
+    comboTimer = setTimeout(function () { combo = 0; updateCombo(); }, COMBO_MS);
+  }
+
+  // ---------- منطق اللعبة ----------
+  function touch() { moveValid = false; }
+  function getMove() { if (!moveValid) { moveCache = findMove(); moveValid = true; } return moveCache; }
   function ok(a, b) { return a === b || a + b === 10; }
 
   function canLink(i, j) {
@@ -398,13 +540,13 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       return true;
     }
     if (r2 - r1 === Math.abs(c2 - c1)) {
+      if (!DIFFS[diff].diagonal) return false;
       var dc = c2 > c1 ? 1 : -1;
       for (var s = 1; s < r2 - r1; s++) { if (g[(r1 + s) * W + c1 + dc * s] !== null) return false; }
       return true;
     }
     return false;
   }
-
   function findMove() {
     for (var i = 0; i < g.length; i++) {
       if (g[i] === null) continue;
@@ -414,213 +556,423 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     }
     return null;
   }
-
+  function activeCount() { var n = 0; for (var i = 0; i < g.length; i++) if (g[i] !== null) n++; return n; }
+  function fullEmptyRows() {
+    var out = [];
+    for (var r = 0; r * W + W <= g.length; r++) {
+      var empty = true;
+      for (var c = 0; c < W; c++) if (g[r * W + c] !== null) { empty = false; break; }
+      if (empty) out.push(r);
+    }
+    return out;
+  }
   function clearRows() {
-    var rows = [], cleared = 0;
+    var rows = [];
     for (var i = 0; i < g.length; i += W) {
       var row = g.slice(i, i + W);
       if (row.some(function (v) { return v !== null; })) rows.push(row);
-      else if (row.length === W) cleared++;
     }
     g = [].concat.apply([], rows);
-    return cleared;
   }
-
   function generateNumbers(count) {
-    var nums = [];
-    if (diff === "easy") {
-      var pool = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9];
-      for (var i = 0; i < count; i++) nums.push(pool[Math.floor(Math.random() * pool.length)]);
-    } else if (diff === "hard") {
-      for (var i = 0; i < count; i++) nums.push(1 + Math.floor(Math.random() * 9));
+    var cfg = DIFFS[diff], out = [], i;
+    if (cfg.paired) {
+      // سهل: كل رقم معاه شريك (نفس الرقم أو مكمّله لـ10) فاللوحة دايماً قابلة للحل من ناحية العدد
+      while (out.length < count) {
+        var a = 1 + Math.floor(rand() * 9);
+        out.push(a); out.push(rand() < 0.5 ? a : 10 - a);
+      }
+      out.length = count;
+      for (i = out.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t;
+      }
     } else {
-      for (var i = 0; i < count; i++) nums.push(1 + Math.floor(Math.random() * 9));
+      for (i = 0; i < count; i++) out.push(1 + Math.floor(rand() * 9));
     }
-    return nums;
+    return out;
+  }
+  function newGame() {
+    var cfg = DIFFS[diff];
+    rng = mode.type === "chal" ? mulberry32(mode.seed) : null;
+    g = generateNumbers(cfg.count);
+    adds = cfg.adds; hintsUsed = 0; score = 0;
+    sel = null; hintPair = null; over = false; won = false; submitted = false;
+    undoStack = []; combo = 0; flashRows = null; newFrom = 0;
+    touch(); saveProgress(); renderGame();
   }
 
-  function newGame() {
-    var count = 30;
-    if (diff === "easy") count = 20;
-    if (diff === "hard") count = 45;
-    
-    g = generateNumbers(count);
-    adds = MAX_ADDS; hintsUsed = 0; localHints = 3; score = 0;
-    sel = null; hintPair = null; over = false; submitted = false; history = [];
-    saveProgress();
-    renderGame();
+  function evaluate() {
+    if (over) return;
+    if (!activeCount()) { handleCleared(); return; }
+    if (!getMove() && adds <= 0) {
+      over = true;
+      if (mode.type === "chal") submitResult();
+    }
+  }
+  function handleCleared() {
+    var cfg = DIFFS[diff];
+    score = Math.floor(score * 1.5);
+    sel = null; hintPair = null;
+    confetti(70); showCheer();
+    if (mode.type === "chal") {
+      over = true; won = true;
+      setMsg("🎉 فضيت اللوحة! النتيجة × 1.5");
+      submitResult();
+      return;
+    }
+    var bonus = Math.ceil(cfg.adds / 2);
+    adds += bonus; g = generateNumbers(cfg.count); undoStack = []; newFrom = 0; touch();
+    setMsg("🎉 عاش! فضيت اللوحة! النتيجة × 1.5 واتضافلك " + bonus + " إضافات.");
   }
 
   function addNumbers() {
-    if (over || adds <= 0) return;
-    history.push({ type: "add", state: g.slice() });
-    
+    if (over || adds <= 0 || animating || hintBusy) return;
+    undoStack.push({ type: "add", state: g.slice(), adds: adds }); capUndo();
     while (g.length && g[g.length - 1] === null) g.pop();
-    var act = g.filter(function (v) { return v !== null; });
-    g = g.concat(act);
-    adds--; sel = null; hintPair = null;
-    saveProgress();
-    renderGame();
+    newFrom = g.length;
+    g = g.concat(g.filter(function (v) { return v !== null; }));
+    adds--; sel = null; hintPair = null; combo = 0; touch();
+    evaluate(); saveProgress(); renderGame();
   }
 
   async function useHint() {
-    if (over || hintBusy || hintsAvail() <= 0) return;
-    var m = findMove();
-    if (!m) return;
+    var cfg = DIFFS[diff];
+    if (over || hintBusy || animating || coins() < cfg.hint) return;
+    var m = getMove(); if (!m) return;
     hintBusy = true;
     try {
-      if (online && myId) {
-        await db.collection("ledger").add({ uid: myId, delta: -1, reason: "hint", at: Date.now() });
-      } else {
-        localHints--;
-      }
-      hintsUsed++; hintPair = m; sel = null;
-      saveProgress();
-    } catch (e) {
-      setMsg("ما قدرتش أخصم الجنيه، جرب تاني.");
-    } finally {
-      hintBusy = false;
-      renderGame();
-    }
+      await spend(cfg.hint, "hint");
+      hintsUsed++; hintPair = m; sel = null; saveProgress();
+    } catch (e) { setMsg("ما قدرتش أخصم الجنيه، جرب تاني."); }
+    finally { hintBusy = false; renderGame(); }
   }
 
   async function undoMove() {
-    if (over || history.length === 0 || hintBusy) return;
-    if (hintsAvail() < 1) { setMsg("معندكش جنيهات كفاية للتراجع!"); return; }
-    
+    var cfg = DIFFS[diff];
+    if (undoStack.length === 0 || hintBusy || animating || submitted) return;
+    if (coins() < cfg.undo) { setMsg("معندكش جنيهات كفاية للتراجع!"); return; }
     hintBusy = true;
     try {
-      if (online && myId) {
-        await db.collection("ledger").add({ uid: myId, delta: -1, reason: "undo", at: Date.now() });
-      } else {
-        localHints--;
-      }
-      
-      var last = history.pop();
-      if (last.type === "match") {
-        g = last.state;
-        score = last.score;
-        adds = last.adds;
-      } else if (last.type === "add") {
-        g = last.state;
-        adds++;
-      }
-      sel = null; hintPair = null;
-      saveProgress();
-      showCheer();
-    } catch(e) {
-      setMsg("حصلت مشكلة في التراجع.");
-    } finally {
-      hintBusy = false;
-      renderGame();
-    }
+      await spend(cfg.undo, "undo");
+      var last = undoStack.pop();
+      g = last.state;
+      if (last.type === "match") { score = last.score; adds = last.adds; }
+      else { adds = typeof last.adds === "number" ? last.adds : adds + 1; }
+      over = false; won = false; sel = null; hintPair = null; combo = 0; newFrom = null; touch();
+      saveProgress(); showCheer();
+    } catch (e) { setMsg("حصلت مشكلة في التراجع."); }
+    finally { hintBusy = false; renderGame(); }
   }
 
   function pick(i) {
-    if (over || g[i] === null) return;
+    if (over || animating || hintBusy || g[i] === null) return;
     hintPair = null;
     if (sel === null) { sel = i; renderGame(); return; }
     if (sel === i) { sel = null; renderGame(); return; }
-    if (ok(g[sel], g[i]) && canLink(sel, i)) {
-      history.push({ type: "match", state: g.slice(), score: score, adds: adds });
-      
-      g[sel] = null; g[i] = null; sel = null;
-      score += 10;
-      var cleared = clearRows();
-      if (cleared > 0) score += cleared * 30;
-      
-      saveProgress();
-      renderGame();
-      if (Math.random() < 0.4) showCheer();
-    } else {
+    if (ok(g[sel], g[i]) && canLink(sel, i)) { doMatch(sel, i); }
+    else {
       sel = i; renderGame();
       var node = $("board").children[i];
       if (node) node.classList.add("bad");
     }
   }
 
-  function renderGame() {
-    if (!Array.isArray(g) || !g.length) {
-      newGame();
-      return;
+  function doMatch(a, b) {
+    var cfg = DIFFS[diff];
+    animating = true;
+    undoStack.push({ type: "match", state: g.slice(), score: score, adds: adds }); capUndo();
+    var now = Date.now();
+    combo = (now - lastMatchAt < COMBO_MS) ? combo + 1 : 1; lastMatchAt = now;
+    var pts = Math.round((10 + Math.min(combo - 1, 5) * 2) * cfg.mult);
+    var pa = cellCenter(a), pb = cellCenter(b);
+    var na = $("board").children[a], nb = $("board").children[b];
+    var ca = hueColor(g[a]), cb = hueColor(g[b]);
+    if (na) na.classList.add("matching");
+    if (nb) nb.classList.add("matching");
+    sel = null; hintPair = null;
+    burst(pa, ca, 10); burst(pb, cb, 10);
+    if (pa && pb) {
+      var mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+      floatText(mx, my, "+" + pts, "var(--good)", 1.2);
+      if (combo >= 3) floatText(mx, my - 26, "كومبو ×" + combo, "var(--hint)", 1);
     }
-    var active = g.filter(function (v) { return v !== null; });
-    var html = "", total = Math.ceil(g.length / W) * W, i;
+    updateCombo(); armComboTimer();
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+
+    setTimeout(function () {
+      g[a] = null; g[b] = null; score += pts; touch(); bumpScore();
+      var rows = fullEmptyRows();
+      if (rows.length) {
+        var bonus = Math.round(30 * cfg.mult * rows.length);
+        score += bonus; flashRows = rows;
+        renderGame(); bumpScore();
+        var cp = cellCenter(rows[0] * W + 4);
+        if (cp) floatText(cp.x, cp.y, "+" + bonus + " صف كامل!", "var(--hint)", 1.5);
+        confetti(26); shakeBoard();
+        setTimeout(function () { clearRows(); flashRows = null; touch(); finishMove(); }, 520);
+      } else finishMove();
+    }, 300);
+  }
+  function finishMove() {
+    animating = false; sel = null;
+    evaluate(); saveProgress(); renderGame();
+    if (!over && Math.random() < 0.4) showCheer();
+  }
+
+  // ---------- نتايج التحديات ----------
+  function findResult(chalId, uid) {
+    for (var i = 0; i < data.results.length; i++) {
+      var r = data.results[i];
+      if (r.chalId === chalId && r.uid === uid) return r;
+    }
+    return null;
+  }
+  async function submitResult() {
+    if (mode.type !== "chal" || submitted) return;
+    if (!online || !db || !myId || !myName) {
+      setMsg("النتيجة محفوظة عندك. هتتبعت لما الاتصال والاسم يكونوا جاهزين (زرار 'ابعت النتيجة').");
+      renderGame(); return;
+    }
+    try {
+      await db.doc("results/" + mode.id + "_" + myId).set({
+        chalId: mode.id, uid: myId, name: myName, score: score,
+        outcome: won ? "cleared" : "over", hintsUsed: hintsUsed, at: Date.now()
+      });
+      submitted = true; saveProgress(); setMsg("اتسجلت نتيجتك في التحدي: " + score);
+    } catch (e) { setMsg("ما قدرتش أسجل النتيجة، اضغط 'ابعت النتيجة' تاني."); }
+    renderGame(); drawChallenges();
+  }
+  function startChallenge(c) {
+    if (!myId || !myName) { setMsg("اكتب اسمك الأول في خانة 'أنت مين؟' اللي فوق."); $("who-input").focus(); return; }
+    if (findResult(c.id, myId)) { setMsg("إنت لعبت التحدي ده قبل كده."); return; }
+    saveProgress();
+    mode = { type: "chal", id: c.id, seed: c.seed, diff: c.diff || "medium", title: c.title, stake: c.stake || "" };
+    diff = mode.diff;
+    rng = mulberry32(mode.seed);
+    if (!loadProgress()) newGame();
+    go("game", "play");
+  }
+  function exitChallenge() {
+    saveProgress();
+    mode = { type: "free" }; rng = null; diff = freeDiff;
+    $("diff-select").value = diff;
+    if (!loadProgress()) newGame(); else renderGame();
+  }
+
+  // ---------- الرسم ----------
+  function describeDiff(d) {
+    var c = DIFFS[d];
+    return c.count + " رقم · " + c.adds + " إضافات · " + (c.diagonal ? "القُطري مسموح" : "بدون قُطري") +
+      " · تلميح " + c.hint + " ج · تراجع " + c.undo + " ج · النقاط ×" + c.mult;
+  }
+  function renderGame() {
+    var cfg = DIFFS[diff];
+    var total = Math.ceil(g.length / W) * W, html = "", i;
     for (i = 0; i < total; i++) {
       var v = i < g.length ? g[i] : null;
-      var cls = "cell" + (v === null ? " empty" : "");
+      var cls = "cell" + (v === null ? " empty" : ""), attrs = "";
+      if (v !== null) attrs += ' data-v="' + v + '"';
       if (sel === i) cls += " sel";
       if (hintPair && (hintPair[0] === i || hintPair[1] === i)) cls += " hint";
-      html += '<button type="button" class="' + cls + '" data-i="' + i + '"' + (v === null ? ' tabindex="-1" aria-label="فاضية"' : "") + ">" + (v === null ? "" : v) + "</button>";
+      if (flashRows && v === null && flashRows.indexOf(Math.floor(i / W)) > -1) cls += " rowflash";
+      if (newFrom !== null && v !== null && i >= newFrom) {
+        cls += " appear"; attrs += ' style="animation-delay:' + Math.min((i - newFrom) * 14, 420) + 'ms"';
+      }
+      html += '<button type="button" class="' + cls + '" data-i="' + i + '"' + attrs + (v === null ? ' tabindex="-1" aria-label="فاضية"' : "") + ">" + (v === null ? "" : v) + "</button>";
     }
+    newFrom = null;
     $("board").innerHTML = html;
 
     var dh = "";
-    for (var d = 1; d <= 9; d++) dh += "<span" + (active.indexOf(d) === -1 ? ' class="done"' : "") + ">" + d + "</span>";
+    for (var d = 1; d <= 9; d++) {
+      var present = false;
+      for (var k = 0; k < g.length; k++) if (g[k] === d) { present = true; break; }
+      dh += '<span data-v="' + d + '"' + (present ? "" : ' class="done"') + ">" + d + "</span>";
+    }
     $("digits").innerHTML = dh;
 
     $("score").textContent = score;
-    if (score > best) { best = score; try { localStorage.setItem("tenpair-best", String(best)); } catch (e) {} }
-    $("best").textContent = best;
+    if (mode.type === "free" && score > (bests[diff] || 0)) {
+      bests[diff] = score; try { localStorage.setItem(BESTS_KEY, JSON.stringify(bests)); } catch (e) {}
+    }
+    $("best").textContent = bests[diff] || 0;
     $("addn").textContent = adds;
-    $("hintn").textContent = hintsAvail();
-    $("walletn").textContent = hintsAvail();
+    updateCombo();
 
-    var move = active.length ? findMove() : null;
-    var msg = "", cls2 = "status";
-    
-    if (!active.length) {
-      score = Math.floor(score * 1.5);
-      adds += 5;
-      showCheer();
-      setMsg("🎉 عاش! فضيت اللوحة! نتيجتك اتضربت في 1.5 واتضافلك 5 إضافات.");
-      g = generateNumbers(30);
-      saveProgress();
-      renderGame();
-      return;
-    } else if (!move && adds <= 0) {
-      over = true; cls2 += " lose"; msg = "GAME OVER! مفيش حركات وخلصت الإضافات. باقي " + active.length + " رقم.";
-      saveProgress();
-    } else if (!move) {
-      msg = "مفيش حركات متاحة. اضغط إضافة أرقام!";
-    } else {
-      msg = "الأرقام المتبقية: " + active.length;
+    // الصعوبة
+    var chal = mode.type === "chal";
+    $("diff-select").value = diff;
+    $("diff-select").disabled = chal;
+    $("diff-desc").textContent = describeDiff(diff);
+    $("rules").textContent = "اختار رقمين متساويين أو مجموعهم 10. لازم يكونوا في نفس الصف أو العمود" +
+      (cfg.diagonal ? " أو قُطري" : " (القُطري مقفول في الصعب)") + "، ومفيش بينهم غير خانات فاضية.";
+    $("hint-cost").textContent = "(-" + cfg.hint + " جنيه)";
+    $("undo-cost").textContent = "(-" + cfg.undo + " جنيه)";
+
+    // شريط التحدي
+    $("chal-bar").hidden = !chal;
+    if (chal) {
+      $("chal-info").textContent = "تحدي: " + mode.title + (mode.stake ? " · الخسران: " + mode.stake : "") + " · " + cfg.label;
+      $("chal-send").hidden = !(over && !submitted);
     }
-    
+
+    // الحالة
+    var active = activeCount(), move = getMove(), msg = "", cls2 = "status";
+    if (over) {
+      if (chal) {
+        cls2 += won ? " win" : " lose";
+        msg = (won ? "🎉 فضيت اللوحة! " : "التحدي خلص. ") + "نتيجتك: " + score + (submitted ? " ✔ اتسجلت" : " (لسه ما اتبعتتش)");
+      } else {
+        cls2 += " lose";
+        msg = "GAME OVER! مفيش حركات وخلصت الإضافات. باقي " + active + " رقم. (تقدر تتراجع بجنيه)";
+      }
+    } else if (!move) msg = "مفيش حركات متاحة. اضغط إضافة أرقام!";
+    else msg = "الأرقام المتبقية: " + active;
     $("status").className = cls2; $("status").textContent = msg;
-    
-    var addBtn = $("add");
-    addBtn.disabled = over || adds <= 0;
-    if (!move && adds > 0 && !over) {
-      addBtn.classList.add("pulse");
+    updateControls();
+  }
+  function updateControls() {
+    var cfg = DIFFS[diff], move = getMove(), chal = mode.type === "chal";
+    var c = coins();
+    $("walletn").textContent = c;
+    $("add").disabled = over || adds <= 0;
+    $("add").classList.toggle("pulse", !move && adds > 0 && !over);
+    $("hint").disabled = over || c < cfg.hint || !move || hintBusy;
+    $("undo").disabled = undoStack.length === 0 || c < cfg.undo || hintBusy || submitted;
+    $("new").disabled = chal;
+  }
+
+  // ---------- التنقل (المينيو + الشاشات) ----------
+  var MODULES = [
+    { id: "tenpair", icon: "🔢", title: "Ten Pair", desc: "لعبة الأزواج + تحديات بينكم", ready: true, open: function () { go("game", "play"); } },
+    { id: "chores", icon: "🧹", title: "مهام البيت", desc: "قريباً · مهام بجنيهات", ready: false }
+  ];
+  function renderHome() {
+    var box = $("menu-grid");
+    box.textContent = "";
+    MODULES.forEach(function (m) {
+      var b = h("button", { class: "mod", type: "button" }, [
+        h("span", { class: "ico", text: m.icon }),
+        h("span", { class: "ttl", text: m.title }),
+        h("span", { class: "dsc", text: m.desc })
+      ]);
+      if (m.ready) b.addEventListener("click", m.open); else b.disabled = true;
+      box.appendChild(b);
+    });
+    var n = pendingCount();
+    $("home-notice").hidden = n < 1;
+    if (n > 0) $("home-notice").textContent = "عندك " + n + " طلب مستنيك في الخدمات 🪙";
+  }
+  function setView(v, sub) {
+    view = v; if (sub) gameTab = sub;
+    ["home", "game", "favors"].forEach(function (n) { $("v-" + n).hidden = n !== v; });
+    $("nav").hidden = v === "game";
+    $("n-home").setAttribute("aria-selected", v === "home" ? "true" : "false");
+    $("n-favors").setAttribute("aria-selected", v === "favors" ? "true" : "false");
+    $("t-play").setAttribute("aria-selected", gameTab === "play" ? "true" : "false");
+    $("t-chal").setAttribute("aria-selected", gameTab === "chal" ? "true" : "false");
+    $("p-play").hidden = gameTab !== "play";
+    $("p-chal").hidden = gameTab !== "chal";
+    if (v === "game" && gameTab === "play") renderGame();
+  }
+  function go(v, sub) {
+    setView(v, sub);
+    try { window.history.pushState({ v: v, sub: gameTab }, ""); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.addEventListener("popstate", function (e) {
+    var s = e.state;
+    if (s && s.v) setView(s.v, s.sub); else setView("home");
+  });
+
+  // ---------- الهوية ----------
+  function syncPlayerUI() {
+    var hasIdentity = !!(myId && myName);
+    if (hasIdentity && !editingIdentity) {
+      $("who-intro").textContent = "أنت:";
+      $("who-label").hidden = false; $("who-label").textContent = myName;
+      $("who-input").hidden = true; $("who-save").hidden = true; $("who-edit").hidden = false;
     } else {
-      addBtn.classList.remove("pulse");
+      $("who-intro").textContent = hasIdentity ? "تغيير اسمك:" : "أنت مين؟ اكتب اسمك:";
+      $("who-label").hidden = true;
+      $("who-input").hidden = false; $("who-input").value = myName || "";
+      $("who-save").hidden = false; $("who-edit").hidden = !hasIdentity;
     }
-
-    $("hint").disabled = over || hintsAvail() <= 0 || !move || hintBusy;
-    $("undo").disabled = over || history.length === 0 || hintsAvail() < 1 || hintBusy;
+  }
+  async function savePlayerIdentity() {
+    var rawName = $("who-input").value.trim();
+    if (!rawName) { setMsg("اكتب اسمك الأول."); $("who-input").focus(); return; }
+    var pid = firebaseUid || myId || ("u_" + Math.random().toString(36).slice(2, 10));
+    myId = pid; myName = rawName; names[pid] = rawName; editingIdentity = false;
+    try { localStorage.setItem(PLAYER_KEY, JSON.stringify({ id: pid, name: rawName })); } catch (e) {}
+    syncPlayerUI(); renderGame(); renderLists(); setMsg("تم تسجيل اسمك: " + rawName);
+    if (online && db) {
+      try { await db.doc("players/" + pid).set({ name: rawName, updatedAt: Date.now() }, { merge: true }); } catch (e) {}
+    }
   }
 
-  function showTab(name) {
-    ["game", "chal", "fav"].forEach(function (n) {
-      if ($("p-" + n)) $("p-" + n).hidden = n !== name;
-      if ($("t-" + n)) $("t-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
+  // ---------- التحديات (قائمة) ----------
+  function drawChallenges() {
+    var box = $("chal-list");
+    box.textContent = "";
+    var list = data.challenges.slice().sort(byTime);
+    if (!list.length) { box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش تحديات." })); return; }
+    var local = readAll();
+    list.forEach(function (c) {
+      var d = c.diff && DIFFS[c.diff] ? c.diff : "medium";
+      var res = data.results.filter(function (r) { return r.chalId === c.id; }).sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+      var mine = myId ? findResult(c.id, myId) : null;
+      var started = !!local["chal-" + c.id];
+
+      var copyBtn = h("button", { class: "copy-btn", type: "button", text: "نسخ الكود", onclick: function (e) {
+        e.stopPropagation();
+        copyToClipboard(String(c.seed)).then(function () { setMsg("تم نسخ كود اللوحة: " + c.seed); });
+      } });
+
+      var kids = [
+        h("div", { class: "top" }, [
+          h("span", { class: "title", text: c.title }),
+          h("span", { class: "pill", text: DIFFS[d].label + " · كود " + c.seed }, [copyBtn])
+        ]),
+        c.stake ? h("div", { class: "meta", text: "الخسران: " + c.stake }) : null,
+        h("div", { class: "meta", text: "من " + nameOf(c.by) })
+      ];
+      res.forEach(function (r, idx) {
+        kids.push(h("div", { class: "res" }, [
+          h("span", { text: (idx === 0 && res.length > 1 ? "🏆 " : "") + (r.uid === myId ? (r.name || "أنا") + " (أنا)" : (r.name || "لاعب")) }),
+          h("b", { text: String(r.score || 0) })
+        ]));
+      });
+      if (res.length >= 2) {
+        var verdict;
+        if (res[0].score === res[res.length - 1].score) verdict = "تعادل! 🤝";
+        else verdict = "الفايز: " + res[0].name + (c.stake ? " · الخسران (" + res[res.length - 1].name + ") " + c.stake : "");
+        kids.push(h("div", { class: "verdict", text: verdict }));
+      }
+      var btns = [];
+      if (mine) btns.push(h("span", { class: "pill good", text: "لعبته ✔ " + mine.score }));
+      else btns.push(h("button", { class: "btn sm primary", type: "button", text: started ? "كمّل التحدي" : "العب التحدي", onclick: function () { startChallenge(c); } }));
+      kids.push(h("div", { class: "btns" }, btns));
+      box.appendChild(h("div", { class: "card" }, kids));
     });
   }
 
-  function getPartnerId(creatorId) {
-    var found = null;
-    data.players.forEach(function (p) { if (p.id && p.id !== creatorId && !found) found = p.id; });
-    if (found) return found;
+  // ---------- الخدمات ----------
+  function favorRoles(f) {
+    // payer = اللي بيستلم الخدمة وبيقيّمها / provider = اللي بينفذها وياخد الجنيهات
+    var dir = f.direction || "request_for_me";
+    if (dir === "request_for_me") return { payer: f.by, provider: f.acceptedBy || null };
+    return { payer: f.acceptedBy || null, provider: f.by };
+  }
+  function pendingCount() {
+    if (!myId) return 0;
+    var n = 0;
     data.favors.forEach(function (f) {
-      if (f.by && f.by !== creatorId && !found) found = f.by;
-      if (f.acceptedBy && f.acceptedBy !== creatorId && !found) found = f.acceptedBy;
+      if (f.status === "proposed" && f.by !== myId) n++;
+      else if (f.status === "accepted" && favorRoles(f).payer === myId) n++;
     });
-    return found || null;
+    return n;
   }
-
-  function getHintRecipientId(f) { return f.acceptedBy || getPartnerId(f.by) || null; }
-
   function syncDirectionUI() {
     var isReq = offerDir === "request_for_me";
     $("dir-request").setAttribute("aria-pressed", isReq ? "true" : "false");
@@ -629,50 +981,11 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     $("f-reward-lbl").textContent = isReq ? "هتدفع كام جنيه مقابل الخدمة" : "هتاخد كام جنيه مقابل الخدمة";
     $("f-go").textContent = isReq ? "إرسال طلب الخدمة" : "إرسال عرض الخدمة";
   }
-
-  function renderLists() {
-    var tok = ++renderToken;
-    data.players.forEach(function (p) { if (p.id && p.name) names[p.id] = p.name; });
-    if (tok !== renderToken) return;
-    syncPlayerUI();
-    drawChallenges();
-    drawFavors();
-    $("walletn").textContent = hintsAvail();
-    $("hintn").textContent = hintsAvail();
-    if (g && g.length) $("hint").disabled = over || hintsAvail() <= 0 || hintBusy || !findMove();
-  }
-
-  function drawChallenges() {
-    var box = $("chal-list");
-    box.textContent = "";
-    var list = data.challenges.slice().sort(byTime);
-    if (!list.length) {
-      box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش تحديات." }));
-      return;
-    }
-    list.forEach(function (c) {
-      var copyBtn = h("button", { class: "copy-btn", type: "button", text: "نسخ الكود", onclick: function (e) {
-        e.stopPropagation();
-        copyToClipboard(String(c.seed)).then(function(){ setMsg("تم نسخ كود اللوحة: " + c.seed); });
-      }});
-      
-      box.appendChild(h("div", { class: "card" }, [
-        h("div", { class: "top" }, [
-          h("span", { class: "title", text: c.title }), 
-          h("span", { class: "pill", text: "كود " + c.seed }, [copyBtn])
-        ]),
-        c.stake ? h("div", { class: "meta", text: "الخسران: " + c.stake }) : null,
-        h("div", { class: "meta", text: "من " + nameOf(c.by) })
-      ]));
-    });
-  }
-
   function drawFavors() {
     var box = $("fav-list");
     box.textContent = "";
     var active = data.favors.filter(function (f) { return f.status !== "done" && f.status !== "rejected"; }).sort(byTime);
     var hist = data.favors.filter(function (f) { return f.status === "done" || f.status === "rejected"; }).sort(byTime).slice(0, 10);
-
     if (!active.length && !hist.length) {
       box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش اتفاقات. اطلب خدمة أو اعرض خدمة فوق." }));
       return;
@@ -683,13 +996,13 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       hist.forEach(function (f) { box.appendChild(favCard(f)); });
     }
   }
-
   function favCard(f) {
+    var roles = favorRoles(f);
     var isCreator = !!(myId && f.by === myId);
+    var isPayer = !!(myId && roles.payer === myId);
     var dir = f.direction || "request_for_me";
-    var recipientId = getHintRecipientId(f);
-    var proposedHints = Number(f.reward) || 1;
-    var finalHints = (typeof f.finalReward === "number") ? f.finalReward : proposedHints;
+    var proposed = Number(f.reward) || 1;
+    var finalHints = (typeof f.finalReward === "number") ? f.finalReward : proposed;
 
     var pillText = "مستني الموافقة", pillCls = "pill warn";
     if (f.status === "accepted") { pillText = "تمت الموافقة"; pillCls = "pill warn"; }
@@ -702,12 +1015,12 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 
     var dirDesc = dir === "request_for_me" ? nameOf(f.by) + " بيطلب خدمة" : nameOf(f.by) + " بيعرض خدمة";
     var meta = dirDesc + (f.acceptedBy ? " · وافق: " + nameOf(f.acceptedBy) : "");
-    var hintLine = (f.status === "done") ? ("الجنيهات: " + finalHints) : ("القيمة: " + proposedHints + " جنيه");
+    var hintLine = (f.status === "done") ? ("الجنيهات: " + finalHints) : ("القيمة: " + proposed + " جنيه");
 
     var kids = [
       h("div", { class: "top" }, [h("span", { class: "title", text: f.title }), h("span", { class: pillCls, text: pillText })]),
       h("div", { class: "meta", text: meta }),
-      h("div", { class: "row" }, [h("span", { class: "meta", text: hintLine }), h("span", { class: "num", text: (f.status === "done" ? finalHints : proposedHints) + " ج" })])
+      h("div", { class: "row" }, [h("span", { class: "meta", text: hintLine }), h("span", { class: "num", text: (f.status === "done" ? finalHints : proposed) + " ج" })])
     ];
 
     var btns = [];
@@ -722,77 +1035,78 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     }
     if (btns.length) kids.push(h("div", { class: "btns" }, btns));
 
-    if (canWrite && online && myId && isCreator && f.status === "accepted") {
-      var options = [
-        h("option", { value: "done_exact", text: "اتعملت زي ما اتفقنا (" + proposedHints + " جنيه)" }),
-        h("option", { value: "better", text: "اتعملت أحسن (+1 جنيه)" })
-      ];
-      if (proposedHints > 1) {
-        options.push(h("option", { value: "worse", text: "اتعملت أوحش (-1 جنيه)" }));
+    if (f.status === "accepted") {
+      if (canWrite && online && isPayer) {
+        var options = [
+          h("option", { value: "done_exact", text: "اتعملت زي ما اتفقنا (" + proposed + " جنيه)" }),
+          h("option", { value: "better", text: "اتعملت أحسن (+1 جنيه)" })
+        ];
+        if (proposed > 1) options.push(h("option", { value: "worse", text: "اتعملت أوحش (-1 جنيه)" }));
+        options.push(h("option", { value: "not_done", text: "متعملتش خالص (0 جنيه)" }));
+        var outcomeSel = h("select", { "aria-label": "حالة التنفيذ" }, options);
+        var confirmBtn = h("button", {
+          class: "btn sm primary", type: "button", text: "تأكيد القرار",
+          onclick: function () {
+            var o = outcomeSel.value, amt = proposed;
+            if (o === "better") amt = proposed + 1;
+            if (o === "worse") amt = Math.max(0, proposed - 1);
+            if (o === "not_done") amt = 0;
+            settleFavor(f, o, amt);
+          }
+        });
+        kids.push(h("div", { class: "settle-box" }, [
+          h("div", { class: "meta", text: "اتفقتوا. الخدمة اتنفذت إزاي؟ (" + nameOf(roles.provider) + " هياخد الجنيهات)" }),
+          h("div", { class: "settle-row" }, [outcomeSel]),
+          h("div", { class: "settle-row" }, [confirmBtn])
+        ]));
+      } else {
+        kids.push(h("div", { class: "meta", text: "مستني " + nameOf(roles.payer) + " يقيّم الخدمة." }));
       }
-      options.push(h("option", { value: "not_done", text: "متعملتش خالص (0 جنيه)" }));
-
-      var outcomeSel = h("select", { "aria-label": "حالة التنفيذ" }, options);
-
-      var confirmBtn = h("button", {
-        class: "btn sm primary", type: "button", text: "تأكيد القرار",
-        onclick: function () {
-          var chosenOutcome = outcomeSel.value;
-          var amt = proposedHints;
-          if (chosenOutcome === "better") amt = proposedHints + 1;
-          if (chosenOutcome === "worse") amt = Math.max(0, proposedHints - 1);
-          if (chosenOutcome === "not_done") amt = 0;
-          settleFavor(f, chosenOutcome, amt);
-        }
-      });
-
-      kids.push(h("div", { class: "settle-box" }, [
-        h("div", { class: "meta", text: "الطرف الآخر وافق. إيه اللي حصل؟" }),
-        h("div", { class: "settle-row" }, [outcomeSel]),
-        h("div", { class: "settle-row" }, [confirmBtn])
-      ]));
     }
-
     return h("div", { class: "card" }, kids);
   }
 
   async function guarded(fn) {
     if (!online || !canWrite) { setMsg("المزامنة غير متاحة دلوقتي."); return false; }
-    if (!myId || !myName) {
-      setMsg("اكتب اسمك الأول في خانة 'أنت مين؟' اللي فوق.");
-      $("who-input").focus();
-      return false;
-    }
+    if (!myId || !myName) { setMsg("اكتب اسمك الأول في خانة 'أنت مين؟' اللي فوق."); $("who-input").focus(); return false; }
     try { await fn(); return true; } catch (e) { setMsg("حصلت مشكلة في الحفظ، جرب تاني."); return false; }
   }
-
   function addFavor(title, reward, direction) {
     return guarded(function () {
       return db.collection("favors").add({ title: title, reward: reward, direction: direction, by: myId, byName: myName, status: "proposed", at: Date.now() });
     });
   }
-
   function respondFavor(f, accept) {
     return guarded(function () {
-      if (accept) {
-        return db.doc("favors/" + f.id).update({ status: "accepted", acceptedBy: myId, acceptedByName: myName, acceptedAt: Date.now() });
-      }
+      if (accept) return db.doc("favors/" + f.id).update({ status: "accepted", acceptedBy: myId, acceptedByName: myName, acceptedAt: Date.now() });
       return db.doc("favors/" + f.id).update({ status: "rejected", rejectedBy: myId, rejectedAt: Date.now() });
     });
   }
-
-  function settleFavor(f, outcome, hintsAmount) {
+  function settleFavor(f, outcome, amount) {
     return guarded(async function () {
-      var targetId = getHintRecipientId(f);
-      if (hintsAmount > 0 && targetId) {
-        await db.doc("ledger/favor_" + f.id).set({ uid: targetId, delta: hintsAmount, reason: "favor_" + outcome, ref: f.id, at: Date.now() });
+      var target = favorRoles(f).provider;
+      if (amount > 0 && target) {
+        await db.doc("ledger/favor_" + f.id).set({ uid: target, delta: amount, reason: "favor_" + outcome, ref: f.id, at: Date.now() });
       }
-      await db.doc("favors/" + f.id).update({ status: "done", outcome: outcome, finalReward: hintsAmount, recipientId: targetId || null, settledAt: Date.now() });
+      await db.doc("favors/" + f.id).update({ status: "done", outcome: outcome, finalReward: amount, recipientId: target || null, settledAt: Date.now() });
     });
   }
-
   function removeFavor(f) { return guarded(function () { return db.doc("favors/" + f.id).delete(); }); }
 
+  function renderLists() {
+    var tok = ++renderToken;
+    data.players.forEach(function (p) { if (p.id && p.name) names[p.id] = p.name; });
+    if (tok !== renderToken) return;
+    syncPlayerUI();
+    drawChallenges();
+    drawFavors();
+    renderHome();
+    var n = pendingCount();
+    $("fav-badge").hidden = n < 1; $("fav-badge").textContent = n;
+    if (g && g.length) updateControls(); else $("walletn").textContent = coins();
+  }
+
+  // ---------- ربط الأحداث ----------
   $("who-save").addEventListener("click", savePlayerIdentity);
   $("who-edit").addEventListener("click", function () { editingIdentity = true; syncPlayerUI(); $("who-input").focus(); });
   $("who-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); savePlayerIdentity(); } });
@@ -804,27 +1118,35 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     var b = e.target.closest(".cell");
     if (b) pick(parseInt(b.getAttribute("data-i"), 10));
   });
-  
-  // ربط زرار الصعوبة
-  $("diff-select").addEventListener("change", function(e) {
-    diff = e.target.value;
-    if (!loadProgress()) {
-      newGame();
-    } else {
-      renderGame();
-    }
+
+  $("diff-select").addEventListener("change", function (e) {
+    if (mode.type === "chal" || animating) { $("diff-select").value = diff; return; }
+    var nd = e.target.value;
+    if (!DIFFS[nd] || nd === diff) return;
+    saveProgress();
+    diff = nd; freeDiff = nd;
+    if (!loadProgress()) newGame(); else renderGame();
   });
 
   $("add").addEventListener("click", addNumbers);
   $("hint").addEventListener("click", useHint);
   $("undo").addEventListener("click", undoMove);
-  $("new").addEventListener("click", newGame);
-  $("wallet").addEventListener("click", function () { showTab("fav"); });
-  
-  // ربط التابات
-  $("t-game").addEventListener("click", function () { showTab("game"); });
-  $("t-chal").addEventListener("click", function () { showTab("chal"); });
-  $("t-fav").addEventListener("click", function () { showTab("fav"); });
+  $("new").addEventListener("click", function () {
+    if (animating || mode.type === "chal") return;
+    if (!over && score > 0 && !window.confirm("تبدأ لعبة جديدة؟ اللعبة الحالية هتتمسح.")) return;
+    newGame();
+  });
+  $("chal-exit").addEventListener("click", exitChallenge);
+  $("chal-send").addEventListener("click", submitResult);
+
+  $("wallet").addEventListener("click", function () { go("favors"); });
+  $("app-title").addEventListener("click", function () { go("home"); });
+  $("home-notice").addEventListener("click", function () { go("favors"); });
+  $("n-home").addEventListener("click", function () { go("home"); });
+  $("n-favors").addEventListener("click", function () { go("favors"); });
+  $("back").addEventListener("click", function () { go("home"); });
+  $("t-play").addEventListener("click", function () { go("game", "play"); });
+  $("t-chal").addEventListener("click", function () { go("game", "chal"); });
 
   ["غسل المواعين", "تحضير العشا", "مساج 10 دقايق", "ترتيب الأوضة", "عمل شاي أو قهوة"].forEach(function (t) {
     $("presets").appendChild(h("button", { type: "button", text: t, onclick: function () { $("f-title").value = t; $("f-title").focus(); } }));
@@ -835,9 +1157,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     var title = $("f-title").value.trim();
     if (!title) { setMsg("اكتب الخدمة الأول."); return; }
     var reward = parseInt($("f-reward").value, 10) || 1;
-    addFavor(title, reward, offerDir).then(function (okSave) {
-      if (okSave) $("f-title").value = "";
-    });
+    addFavor(title, reward, offerDir).then(function (okSave) { if (okSave) $("f-title").value = ""; });
   });
 
   $("chal-form").addEventListener("submit", function (e) {
@@ -847,45 +1167,49 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     var seed = parseInt($("c-seed").value, 10);
     if (!(seed > 0)) seed = 100000 + Math.floor(Math.random() * 900000);
     var stake = $("c-stake").value.trim();
+    var cd = $("c-diff").value; if (!DIFFS[cd]) cd = "medium";
     guarded(function () {
-      return db.collection("challenges").add({ title: title, stake: stake, seed: seed, by: myId, at: Date.now() });
+      return db.collection("challenges").add({ title: title, stake: stake, seed: seed, diff: cd, by: myId, at: Date.now() });
     }).then(function (okSave) {
       if (okSave) { $("c-title").value = ""; $("c-stake").value = ""; $("c-seed").value = ""; }
     });
   });
 
+  // ---------- تشغيل ----------
   try {
-    syncPlayerUI();
-    syncDirectionUI();
-    if (!loadProgress()) newGame();
-    else renderGame();
-    drawChallenges();
-    drawFavors();
-  } catch (err) { newGame(); }
+    syncPlayerUI(); syncDirectionUI();
+    var lastDiff = readAll().lastDiff;
+    if (lastDiff && DIFFS[lastDiff]) { diff = lastDiff; freeDiff = lastDiff; }
+    $("diff-select").value = diff;
+    if (!loadProgress()) newGame(); else renderGame();
+  } catch (err) { mode = { type: "free" }; diff = "medium"; freeDiff = "medium"; newGame(); }
+  renderHome(); drawChallenges(); drawFavors();
+  try { window.history.replaceState({ v: "home", sub: "play" }, ""); } catch (e) {}
+  setView("home");
 
+  // ---------- Firebase ----------
   function subscribe(name) {
     try {
       db.collection(name).onSnapshot(function (s) {
         data[name] = s.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
-        loadedCount++; online = true;
-        if ($("sync-state")) $("sync-state").textContent = "· متصل ومزامن";
+        if (name !== "results") online = true;
+        if ($("sync-state") && online) $("sync-state").textContent = "· متصل ومزامن";
         renderLists();
       }, function (err) {
-        online = false;
-        if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+        if (name !== "results") {
+          online = false;
+          if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+        }
         renderLists();
       });
     } catch (e) {}
   }
-
   function loadScript(src, cb) {
     var sc = document.createElement("script");
     sc.src = src; sc.async = true; sc.onload = function () { cb(null); }; sc.onerror = function () { cb(new Error("blocked")); };
     document.body.appendChild(sc);
   }
-
   if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
-  
   loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js", function (e1) {
     if (e1 || !window.firebase) return;
     loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js", function (eAuth) {
@@ -895,26 +1219,22 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
         try {
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
-
           firebase.auth().signInAnonymously().then(function (cred) {
             firebaseUid = cred.user.uid;
             if (!myId) myId = firebaseUid;
             if (myName) {
               names[myId] = myName;
-              db.doc("players/" + myId).set({ name: myName, updatedAt: Date.now() }, { merge: true }).catch(function(){});
+              db.doc("players/" + myId).set({ name: myName, updatedAt: Date.now() }, { merge: true }).catch(function () {});
             }
             if ($("sync-state")) $("sync-state").textContent = "· متصل ومزامن";
-            ["players", "ledger", "favors", "challenges"].forEach(subscribe);
+            ["players", "ledger", "favors", "challenges", "results"].forEach(subscribe);
             renderLists();
-          }).catch(function(authErr) {
+          }).catch(function () {
             online = false;
             if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
             renderLists();
           });
-
-        } catch (initErr) {
-          setMsg("مشكلة في تهيئة Firebase.");
-        }
+        } catch (initErr) { setMsg("مشكلة في تهيئة Firebase."); }
       });
     });
   });
