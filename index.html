@@ -81,7 +81,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 .digits span.done { color: var(--muted); background: transparent; text-decoration: line-through; opacity: .5; }
 
 .board-wrap { position: relative; }
-.board { direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-height: 180px; }
+.board { direction: ltr; display: grid; grid-template-columns: repeat(9, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; align-content: start; }
 .board.shake { animation: boardShake .38s; }
 @keyframes boardShake { 20% { transform: translate(-4px, 2px); } 40% { transform: translate(4px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(3px, -1px); } }
 .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; direction: ltr; }
@@ -178,6 +178,38 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 .pop-msg.show { opacity: 1; transform: translateX(-50%) translateY(-10px) scale(1.05); }
 .ver-footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-num); font-size: .76rem; color: var(--muted); }
 .copy-btn { font: inherit; font-size: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; cursor: pointer; color: var(--fg); margin-inline-start: 6px; font-weight: 700; }
+
+/* ألوان دفعات الأرقام المضافة: أحمر ثم أسود ثم أخضر ثم أزرق وبعدين نعيد */
+:root { --c-red: #E5383B; --c-black: #14202B; --c-green: #1E9E5A; --c-sky: #0EA5E9; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-red: #FF6B6B; --c-black: #E6ECF1; --c-green: #4CC38A; --c-sky: #4FC3F7; } }
+:root[data-theme="dark"] { --c-red: #FF6B6B; --c-black: #E6ECF1; --c-green: #4CC38A; --c-sky: #4FC3F7; }
+.cell[data-c="1"] { --gc: var(--c-red); } .cell[data-c="2"] { --gc: var(--c-black); }
+.cell[data-c="3"] { --gc: var(--c-green); } .cell[data-c="4"] { --gc: var(--c-sky); }
+.cell[data-c] { color: var(--gc); background: color-mix(in srgb, var(--gc) 10%, transparent); }
+.cell[data-c].sel { background: var(--gc); color: var(--surface); box-shadow: 0 4px 14px color-mix(in srgb, var(--gc) 55%, transparent); }
+.cell[data-c].matching { background: var(--gc); color: var(--surface); }
+.legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-inline-end: 4px; vertical-align: middle; }
+
+/* ترتيب */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chipb { font: inherit; font-size: .82rem; font-weight: 700; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; touch-action: manipulation; }
+.chipb[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.rk { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.rk.me { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.rk .pos { font-family: var(--font-num); font-weight: 700; min-width: 30px; text-align: center; font-size: 1.2rem; }
+.rk .nm { flex: 1; font-weight: 700; min-width: 0; }
+.rk .sub { display: block; font-size: .72rem; color: var(--muted); font-weight: 400; }
+.rk .sc2 { font-family: var(--font-num); font-weight: 700; font-size: 1.2rem; }
+
+/* مشتريات */
+.age.ok { color: var(--good); } .age.mid { color: var(--hint); } .age.old { color: var(--bad); }
+.statrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.statbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; text-align: center; font-size: .74rem; color: var(--muted); }
+.statbox b { display: block; font-family: var(--font-num); font-size: 1.05rem; color: var(--fg); margin-bottom: 2px; }
+.card.pending { border-color: var(--hint); }
+.card.overdue { border-color: var(--bad); }
+.card.cancelled { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .cell.hint, .cell.bad, .btn.pulse, .cell.appear, .cell.rowflash, .board.shake, .scores b.bump { animation: none; } .cell.matching { animation-duration: .01s; } }
 </style>
 </head>
@@ -208,9 +240,10 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   <div class="msg" id="msg" role="status"></div>
 
   <!-- التنقل العام (بيظهر بس في الرئيسية والخدمات) -->
-  <div class="tabs" id="nav" role="tablist" style="--n:2" hidden>
+  <div class="tabs" id="nav" role="tablist" style="--n:3" hidden>
     <button class="tab" role="tab" id="n-home" aria-selected="true" type="button">الرئيسية</button>
     <button class="tab" role="tab" id="n-favors" aria-selected="false" type="button">الخدمات<span class="nbadge" id="fav-badge" hidden>0</span></button>
+    <button class="tab" role="tab" id="n-scores" aria-selected="false" type="button">الترتيب</button>
   </div>
 
   <!-- تسجيل الدخول -->
@@ -241,6 +274,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   <!-- الرئيسية: المينيو -->
   <section class="page" id="v-home" hidden>
     <button class="notice" id="home-notice" type="button" hidden></button>
+    <button class="notice" id="home-notice2" type="button" hidden></button>
     <div class="card" id="reward-card">
       <div class="top"><span class="title">مكافآت النهاردة</span><span class="pill" id="daily-pill">...</span></div>
       <div class="meta" id="away-meta"></div>
@@ -297,6 +331,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
         <button class="btn" id="undo" type="button">تراجع<small id="undo-cost"></small></button>
         <button class="btn danger" id="new" type="button">من الأول</button>
       </div>
+      <div class="legend" id="legend"><span>الأرقام المضافة بتتلوّن بالترتيب:</span><span><i style="background:var(--c-red)"></i>أحمر</span><span><i style="background:var(--c-black)"></i>أسود</span><span><i style="background:var(--c-green)"></i>أخضر</span><span><i style="background:var(--c-sky)"></i>أزرق</span></div>
       <div class="rules" id="rules"></div>
     </div>
 
@@ -358,6 +393,59 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     <div class="rules">اختار خانة وبعدين الرقم. كل رقم لازم يظهر مرة واحدة في كل صف وعمود ومربع 3×3.</div>
   </section>
 
+  <!-- لوحة الترتيب -->
+  <section class="page" id="v-scores" hidden>
+    <h2>لوحة الترتيب</h2>
+    <div class="chips" id="sb-games"></div>
+    <div class="chips" id="sb-ranges"></div>
+    <div class="list" id="sb-list" style="margin-top:0"></div>
+  </section>
+
+  <!-- قايمة المشتريات -->
+  <section class="page" id="v-shop" hidden>
+    <div class="modhead">
+      <button class="btn sm" id="shop-back" type="button">→ الرئيسية</button>
+      <strong>قايمة المشتريات</strong>
+    </div>
+    <div class="tabs" role="tablist" style="--n:2">
+      <button class="tab" role="tab" id="st-open" aria-selected="true" type="button">المطلوب<span class="nbadge" id="shop-badge" hidden>0</span></button>
+      <button class="tab" role="tab" id="st-hist" aria-selected="false" type="button">السجل</button>
+    </div>
+    <div class="page" id="sp-open">
+      <button class="btn primary" id="shop-toggle" type="button">+ عنصر جديد</button>
+      <form class="form" id="shop-form" hidden>
+        <label for="s-name">إيه المطلوب؟
+          <input id="s-name" maxlength="60" list="s-names" autocomplete="off" placeholder="مثلاً: لبن">
+        </label>
+        <datalist id="s-names"></datalist>
+        <label for="s-qty">الكمية
+          <input id="s-qty" maxlength="24" value="1" autocomplete="off" placeholder="مثلاً: 2 كيلو">
+        </label>
+        <label for="s-cat">الكاتيجوري
+          <select id="s-cat"></select>
+        </label>
+        <div class="presets"><button type="button" id="cat-add-open">+ كاتيجوري جديدة</button></div>
+        <div class="settle-row" id="cat-add-row" hidden>
+          <input id="cat-new" maxlength="24" placeholder="اسم الكاتيجوري" autocomplete="off">
+          <button class="btn sm primary" type="button" id="cat-add-save">إضافة</button>
+        </div>
+        <label for="s-src">نجيبها منين؟ (اختياري)
+          <input id="s-src" maxlength="40" autocomplete="off" placeholder="مثلاً: كارفور">
+        </label>
+        <label for="s-due">محتاجينها قبل (اختياري)
+          <input id="s-due" type="date" dir="ltr">
+        </label>
+        <button class="btn primary" type="submit" id="s-go">ضيف للقايمة</button>
+      </form>
+      <div class="chips" id="shop-filter"></div>
+      <div class="list" id="shop-list" style="margin-top:0"></div>
+    </div>
+    <div class="page" id="sp-hist" hidden>
+      <div class="statrow" id="shop-stats"></div>
+      <div class="list" id="shop-hist" style="margin-top:0"></div>
+    </div>
+  </section>
+
   <!-- الخدمات (نظام الجنيهات العام) -->
   <section class="page" id="v-favors" hidden>
     <h2>اتفاق جنيهات</h2>
@@ -382,14 +470,14 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
 
   <footer class="ver-footer">
     <span>عش الزوجية</span>
-    <span id="app-version">v6.0</span>
+    <span id="app-version">v7.0</span>
   </footer>
 </div>
 
 <script>
 (function () {
   "use strict";
-  var APP_VERSION = "v6.0";
+  var APP_VERSION = "v7.0";
   var W = 9, HISTORY_MAX = 30, COMBO_MS = 4000;
   var DAILY_COINS = 2, AWAY_COINS = 3, AWAY_SLOTS = 2, ROUND_COINS = 1;
   var $ = function (id) { return document.getElementById(id); };
@@ -408,16 +496,19 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   // ---------- الصعوبة: توزيع الأرقام مش عشوائي 100% ----------
   // nest = احتمال فتح زوج جديد قبل ما تقفل الزوج الحالي (كل ما زاد، الأزواج بتتباعد وتتداخل أكتر)
   // chunk = حجم المجموعات المستقلة (عدد الأزواج في كل مجموعة)
+  var MIN_ROWS = 6;   // لوحة اللعب دايماً 6 صفوف على الأقل (فاضيين أو لأ) عشان الحجم ما يتغيرش
+  // count = عدد الأرقام الأولي (4/6/8 صفوف). avoid = احتمال تفادي رقم شبيه جنبه. gap = تأخير قفل الزوج.
+  // tries = عدد اللوحات اللي بنجربها وبناخد أقلها أزواج ملاصقة.
   var DIFFS = {
-    easy:   { label: "سهل",   count: 28, adds: 7, diagonal: true,  nest: 0.30, chunk: [1, 3],  hint: 1, undo: 1, mult: 1,   layout: "الأزواج جنب بعض تقريباً" },
-    medium: { label: "متوسط", count: 36, adds: 5, diagonal: true,  nest: 0.55, chunk: [3, 6],  hint: 1, undo: 1, mult: 1.5, layout: "الأزواج بعيدة شوية ومتداخلة" },
-    hard:   { label: "صعب",   count: 46, adds: 3, diagonal: false, nest: 0.72, chunk: [6, 12], hint: 2, undo: 2, mult: 2,   layout: "الأزواج بعيدة جداً ومتداخلة بعمق" }
+    easy:   { label: "سهل",   count: 36, adds: 7, diagonal: true,  nest: 0.30, chunk: [1, 3],   tries: 1,  avoid: 0, gap: 0,   hint: 1, undo: 1, mult: 1,   layout: "الأزواج جنب بعض تقريباً" },
+    medium: { label: "متوسط", count: 54, adds: 5, diagonal: true,  nest: 0.70, chunk: [6, 10],  tries: 30, avoid: 1, gap: 0.6, hint: 1, undo: 1, mult: 1.5, layout: "الشبيه بعيد ومتداخل ومش جنب بعض" },
+    hard:   { label: "صعب",   count: 72, adds: 3, diagonal: false, nest: 0.80, chunk: [9, 18],  tries: 30, avoid: 1, gap: 0.8, hint: 2, undo: 2, mult: 2,   layout: "الشبيه بعيد جداً ومتداخل بعمق" }
   };
   var DIGIT_HUE = [0, 205, 145, 28, 275, 335, 175, 48, 5, 235];
   var cheers = ["عاش", "يا حلاوتك", "اوباااااا", "توحفااه", "براحة علينا", "الله عليكي يا أبلة ثلمة", "رؤؤؤعة", "تحياتي", "بطاطا فخور بيك", "كده يبقى تمام", "شغل عالي"];
 
   // ---------- الحالة ----------
-  var g = [], adds = 5, hintsUsed = 0, score = 0, sel = null, hintPair = null;
+  var g = [], gen = [], addsMade = 0, scoreSent = 0, adds = 5, hintsUsed = 0, score = 0, sel = null, hintPair = null;
   var over = false, won = false, submitted = false, hintBusy = false, animating = false;
   var undoStack = [], combo = 0, lastMatchAt = 0, comboTimer = null;
   var mode = { type: "free" };
@@ -429,13 +520,15 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   var db = null, auth = null, user = null, myId = null, myName = "", online = false, canWrite = true, renderToken = 0;
   var sessionStarted = false, signupMode = false, playersSeen = false, ledgerLoaded = false, dailyChecked = false, awayBusy = false;
   var names = {};
-  var data = { ledger: [], favors: [], challenges: [], results: [], players: [] };
+  var data = { ledger: [], favors: [], challenges: [], results: [], players: [], scores: [], shop: [], shopcats: [] };
+  var CORE = ["players", "ledger", "favors", "challenges"], noPerm = {}, shopLoaded = false;
   var localCoins = 3, bests = {};
 
   var PROGRESS_KEY = "tenpair-progress-v5";
   var BESTS_KEY = "tenpair-bests";
   var COINS_KEY = "tenpair-localcoins";
   var SD_KEY = "sudoku-v1";
+  var SHOPSEEN_KEY = "shop-seen";
 
   // ---------- random (seeded للتحديات) ----------
   function mulberry32(a) {
@@ -460,7 +553,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     if (!sessionStarted) return;
     try {
       var all = readAll();
-      all[modeKey()] = { g: g, adds: adds, hintsUsed: hintsUsed, score: score, over: over, won: won, submitted: submitted, undo: undoStack, savedAt: Date.now() };
+      all[modeKey()] = { g: g, adds: adds, hintsUsed: hintsUsed, score: score, over: over, won: won, submitted: submitted, undo: undoStack, gen: gen, ab: addsMade, savedAt: Date.now() };
       if (mode.type === "free") all.lastDiff = diff;
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
     } catch (e) {}
@@ -471,6 +564,8 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     var cleanG = p.g.map(function (v) { return (typeof v === "number" && v >= 1 && v <= 9) ? v : null; });
     if (!p.won && !cleanG.some(function (v) { return v !== null; })) return false;
     g = cleanG;
+    gen = (Array.isArray(p.gen) && p.gen.length === g.length) ? p.gen.map(function (v) { return (v >= 1 && v <= 4) ? v : 0; }) : zeros(g.length);
+    addsMade = p.ab || 0;
     adds = typeof p.adds === "number" ? p.adds : DIFFS[diff].adds;
     hintsUsed = p.hintsUsed || 0; score = p.score || 0;
     over = !!p.over; won = !!p.won; submitted = !!p.submitted;
@@ -663,24 +758,25 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   function getMove() { if (!moveValid) { moveCache = findMove(); moveValid = true; } return moveCache; }
   function ok(a, b) { return a === b || a + b === 10; }
 
-  function canLink(i, j) {
+  function linkable(a, i, j, diag) {
     if (i > j) { var t = i; i = j; j = t; }
     var flat = true, k;
-    for (k = i + 1; k < j; k++) { if (g[k] !== null) { flat = false; break; } }
+    for (k = i + 1; k < j; k++) { if (a[k] !== null) { flat = false; break; } }
     if (flat) return true;
     var r1 = Math.floor(i / W), c1 = i % W, r2 = Math.floor(j / W), c2 = j % W;
     if (c1 === c2) {
-      for (var r = r1 + 1; r < r2; r++) { if (g[r * W + c1] !== null) return false; }
+      for (var r = r1 + 1; r < r2; r++) { if (a[r * W + c1] !== null) return false; }
       return true;
     }
     if (r2 - r1 === Math.abs(c2 - c1)) {
-      if (!DIFFS[diff].diagonal) return false;
+      if (!diag) return false;
       var dc = c2 > c1 ? 1 : -1;
-      for (var s = 1; s < r2 - r1; s++) { if (g[(r1 + s) * W + c1 + dc * s] !== null) return false; }
+      for (var s = 1; s < r2 - r1; s++) { if (a[(r1 + s) * W + c1 + dc * s] !== null) return false; }
       return true;
     }
     return false;
   }
+  function canLink(i, j) { return linkable(g, i, j, DIFFS[diff].diagonal); }
   function findMove() {
     for (var i = 0; i < g.length; i++) {
       if (g[i] === null) continue;
@@ -701,40 +797,87 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     return out;
   }
   function clearRows() {
-    var rows = [];
+    var rows = [], grows = [];
     for (var i = 0; i < g.length; i += W) {
       var row = g.slice(i, i + W);
-      if (row.some(function (v) { return v !== null; })) rows.push(row);
+      if (row.some(function (v) { return v !== null; })) { rows.push(row); grows.push(gen.slice(i, i + W)); }
     }
-    g = [].concat.apply([], rows);
+    g = [].concat.apply([], rows); gen = [].concat.apply([], grows);
   }
 
-  // مولّد الأرقام: أزواج (نفس الرقم أو مجموعهم 10) متوزعة بشكل متداخل زي الأقواس.
-  // بيضمن إن اللوحة قابلة للحل، والصعوبة بتتحكم في قد إيه الأزواج بعيدة ومتداخلة.
+  function zeros(n) { var a = [], i; for (i = 0; i < n; i++) a.push(0); return a; }
+
+  // مولّد الأرقام: أزواج (نفس الرقم أو مجموعهم 10) متداخلة زي الأقواس، فاللوحة دايماً قابلة للحل.
+  // كل رقم من 1 لـ 9 بيظهر ضروري (شنطة أرقام)، وفي المتوسط والصعب بنتجنب نحط رقم جنب شبيهه.
   function genNumbers(count, cfg, rnd) {
-    var pairs = Math.floor(count / 2), seq = [], remaining = pairs;
+    var seq = [], remaining = Math.floor(count / 2), bag = [];
+    function refill() {
+      for (var d = 1; d <= 9; d++) bag.push(d);
+      for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+    }
+    function clash(d, idx) {
+      var c = idx % W, ns = [], k;
+      if (idx >= 1) ns.push(idx - 1);
+      if (idx >= W) ns.push(idx - W);
+      if (cfg.diagonal) {
+        if (c > 0 && idx >= W + 1) ns.push(idx - W - 1);
+        if (c < W - 1 && idx >= W - 1) ns.push(idx - W + 1);
+      }
+      for (k = 0; k < ns.length; k++) if (seq[ns[k]] !== undefined && ok(d, seq[ns[k]])) return true;
+      return false;
+    }
+    function nextOpen(idx) {
+      if (!bag.length) refill();
+      if (rnd() < cfg.avoid) { for (var k = bag.length - 1; k >= 0; k--) { if (!clash(bag[k], idx)) return bag.splice(k, 1)[0]; } }
+      return bag.pop();
+    }
+    function closeDigit(b, idx) {
+      var o = b === 5 ? [5] : (rnd() < 0.5 ? [b, 10 - b] : [10 - b, b]);
+      if (rnd() < cfg.avoid) { for (var k = 0; k < o.length; k++) if (!clash(o[k], idx)) return o[k]; }
+      return o[0];
+    }
     while (remaining > 0) {
       var size = Math.min(remaining, cfg.chunk[0] + Math.floor(rnd() * (cfg.chunk[1] - cfg.chunk[0] + 1)));
-      var stack = [], opened = 0;
+      var stack = [], opened = 0, lastOpen = false;
       while (opened < size || stack.length) {
         var open;
         if (!stack.length) open = true;
         else if (opened >= size) open = false;
+        else if (lastOpen && rnd() < cfg.gap) open = true;
         else open = rnd() < cfg.nest;
-        if (open) { var a = 1 + Math.floor(rnd() * 9); stack.push(a); seq.push(a); opened++; }
-        else { var b = stack.pop(); seq.push(rnd() < 0.5 ? b : 10 - b); }
+        if (open) { var a = nextOpen(seq.length); stack.push(a); seq.push(a); opened++; lastOpen = true; }
+        else { var b = stack.pop(); seq.push(closeDigit(b, seq.length)); lastOpen = false; }
       }
       remaining -= size;
     }
-    if (count % 2) seq.splice(Math.floor(rnd() * (seq.length + 1)), 0, 1 + Math.floor(rnd() * 9));
+    if (count % 2) seq.push(1 + Math.floor(rnd() * 9));
     return seq;
   }
-  function generateNumbers(count) { return genNumbers(count, DIFFS[diff], rand); }
+  function adjPairs(s, diag) {
+    var n = 0, i, j, k, c, ns;
+    for (i = 0; i < s.length; i++) {
+      c = i % W; ns = [i + 1, i + W];
+      if (diag) { if (c > 0) ns.push(i + W - 1); if (c < W - 1) ns.push(i + W + 1); }
+      for (k = 0; k < ns.length; k++) { j = ns[k]; if (j < s.length && ok(s[i], s[j])) n++; }
+    }
+    return n;
+  }
+  function genBoard(count, cfg, rnd) {
+    var best = null, bm = 1e9, t, sq, m;
+    for (t = 0; t < cfg.tries; t++) {
+      sq = genNumbers(count, cfg, rnd);
+      if (cfg.tries <= 1) return sq;
+      m = adjPairs(sq, cfg.diagonal);
+      if (m < bm) { bm = m; best = sq; }
+    }
+    return best;
+  }
+  function generateNumbers(count) { return genBoard(count, DIFFS[diff], rand); }
 
   function newGame() {
     var cfg = DIFFS[diff];
     rng = mode.type === "chal" ? mulberry32(mode.seed) : null;
-    g = generateNumbers(cfg.count);
+    g = generateNumbers(cfg.count); gen = zeros(g.length); addsMade = 0; scoreSent = 0;
     adds = cfg.adds; hintsUsed = 0; score = 0;
     sel = null; hintPair = null; over = false; won = false; submitted = false;
     undoStack = []; combo = 0; flashRows = null; newFrom = 0;
@@ -746,7 +889,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     if (!activeCount()) { handleCleared(); return; }
     if (!getMove() && adds <= 0) {
       over = true;
-      if (mode.type === "chal") submitResult();
+      if (mode.type === "chal") submitResult(); else submitScore("tenpair", score, diff);
     }
   }
   function handleCleared() {
@@ -762,16 +905,19 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       return;
     }
     var bonus = Math.ceil(cfg.adds / 2);
-    adds += bonus; g = generateNumbers(cfg.count); undoStack = []; newFrom = 0; touch();
+    adds += bonus; g = generateNumbers(cfg.count); gen = zeros(g.length); addsMade = 0; undoStack = []; newFrom = 0; touch();
+    submitScore("tenpair", score, diff);
     setMsg("🎉 عاش! فضيت اللوحة! +" + ROUND_COINS + " جنيه · النتيجة × 1.5 · واتضافلك " + bonus + " إضافات.");
   }
 
   function addNumbers() {
     if (over || adds <= 0 || animating || hintBusy) return;
-    undoStack.push({ type: "add", state: g.slice(), adds: adds }); capUndo();
-    while (g.length && g[g.length - 1] === null) g.pop();
+    undoStack.push({ type: "add", state: g.slice(), gen: gen.slice(), adds: adds, ab: addsMade }); capUndo();
+    while (g.length && g[g.length - 1] === null) { g.pop(); gen.pop(); }
     newFrom = g.length;
-    g = g.concat(g.filter(function (v) { return v !== null; }));
+    addsMade++;
+    var ci = ((addsMade - 1) % 4) + 1, base = g.length, i;
+    for (i = 0; i < base; i++) { if (g[i] !== null) { g.push(g[i]); gen.push(ci); } }
     adds--; sel = null; hintPair = null; combo = 0; touch();
     evaluate(); saveProgress(); renderGame();
   }
@@ -797,6 +943,8 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       await spend(cfg.undo, "undo");
       var last = undoStack.pop();
       g = last.state;
+      gen = (last.gen && last.gen.length === g.length) ? last.gen.slice() : zeros(g.length);
+      if (typeof last.ab === "number") addsMade = last.ab;
       if (last.type === "match") { score = last.score; adds = last.adds; }
       else { adds = typeof last.adds === "number" ? last.adds : adds + 1; }
       over = false; won = false; sel = null; hintPair = null; combo = 0; newFrom = null; touch();
@@ -806,7 +954,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   }
 
   function pick(i) {
-    if (over || animating || hintBusy || g[i] === null) return;
+    if (over || animating || hintBusy || g[i] == null) return;
     hintPair = null;
     if (sel === null) { sel = i; renderGame(); return; }
     if (sel === i) { sel = null; renderGame(); return; }
@@ -821,7 +969,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   function doMatch(a, b) {
     var cfg = DIFFS[diff];
     animating = true;
-    undoStack.push({ type: "match", state: g.slice(), score: score, adds: adds }); capUndo();
+    undoStack.push({ type: "match", state: g.slice(), gen: gen.slice(), ab: addsMade, score: score, adds: adds }); capUndo();
     var now = Date.now();
     combo = (now - lastMatchAt < COMBO_MS) ? combo + 1 : 1; lastMatchAt = now;
     var pts = Math.round((10 + Math.min(combo - 1, 5) * 2) * cfg.mult);
@@ -883,6 +1031,16 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     } catch (e) { setMsg("ما قدرتش أسجل النتيجة، اضغط 'ابعت النتيجة' تاني."); }
     renderGame(); drawChallenges();
   }
+  function submitScore(game, val, dif, extra) {
+    if (!online || !db || !myId || !(val > 0)) return;
+    if (game === "tenpair") {
+      if (mode.type === "chal" || val <= scoreSent) return;
+      scoreSent = val;
+    }
+    var doc = { uid: myId, name: myName, game: game, diff: dif, score: Math.round(val), at: Date.now() };
+    if (extra) Object.keys(extra).forEach(function (k) { doc[k] = extra[k]; });
+    db.collection("scores").add(doc).catch(function () {});
+  }
   function startChallenge(c) {
     if (!myId || !myName) { setMsg("لازم تسجّل دخول الأول."); return; }
     if (findResult(c.id, myId)) { setMsg("إنت لعبت التحدي ده قبل كده."); return; }
@@ -908,11 +1066,12 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   }
   function renderGame() {
     var cfg = DIFFS[diff];
-    var total = Math.ceil(g.length / W) * W, html = "", i;
+    var total = Math.max(MIN_ROWS * W, Math.ceil(g.length / W) * W), html = "", i;
     for (i = 0; i < total; i++) {
       var v = i < g.length ? g[i] : null;
       var cls = "cell" + (v === null ? " empty" : ""), attrs = "";
       if (v !== null) attrs += ' data-v="' + v + '"';
+      if (v !== null && gen[i]) attrs += ' data-c="' + gen[i] + '"';
       if (sel === i) cls += " sel";
       if (hintPair && (hintPair[0] === i || hintPair[1] === i)) cls += " hint";
       if (flashRows && v === null && flashRows.indexOf(Math.floor(i / W)) > -1) cls += " rowflash";
@@ -1045,7 +1204,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     if (!sessionStarted || !sd.puz.length) return;
     try {
       var all = sdAll();
-      all[sd.diff] = { puz: sd.puz, sol: sd.sol, cur: sd.cur, notes: sd.notes, hinted: sd.hinted, mistakes: sd.mistakes, hints: sd.hints, elapsed: sd.elapsed, done: sd.done, rewarded: sd.rewarded };
+      all[sd.diff] = { puz: sd.puz, sol: sd.sol, cur: sd.cur, notes: sd.notes, hinted: sd.hinted, mistakes: sd.mistakes, hints: sd.hints, elapsed: sd.elapsed, done: sd.done, rewarded: sd.rewarded, score: sd.score || 0 };
       all.last = sd.diff;
       localStorage.setItem(SD_KEY, JSON.stringify(all));
     } catch (e) {}
@@ -1058,7 +1217,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     sd.notes = sdValid(p.notes) ? p.notes : new Array(81).fill(0);
     sd.hinted = sdValid(p.hinted) ? p.hinted : new Array(81).fill(0);
     sd.mistakes = p.mistakes || 0; sd.hints = p.hints || 0; sd.elapsed = p.elapsed || 0;
-    sd.done = !!p.done; sd.rewarded = !!p.rewarded; sd.sel = -1;
+    sd.done = !!p.done; sd.rewarded = !!p.rewarded; sd.score = p.score || 0; sd.sel = -1;
     return true;
   }
   function sdNew() {
@@ -1068,7 +1227,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       var r = sdGenerate(sd.diff);
       sd.puz = r.puz; sd.sol = r.sol; sd.cur = r.puz.slice();
       sd.notes = new Array(81).fill(0); sd.hinted = new Array(81).fill(0);
-      sd.sel = -1; sd.mistakes = 0; sd.hints = 0; sd.elapsed = 0; sd.done = false; sd.rewarded = false;
+      sd.sel = -1; sd.mistakes = 0; sd.hints = 0; sd.elapsed = 0; sd.done = false; sd.rewarded = false; sd.score = 0;
       sdBusy = false; sdSave(); sdRender();
     }, 30);
   }
@@ -1140,7 +1299,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     var st = $("sd-status");
     if (sd.done) {
       st.className = "status win";
-      st.textContent = "🎉 حليتها في " + sdFmt(sd.elapsed) + " · الأخطاء: " + sd.mistakes + " · +" + SD_DIFFS[sd.diff].reward + " جنيه";
+      st.textContent = "🎉 حليتها في " + sdFmt(sd.elapsed) + " · الأخطاء: " + sd.mistakes + " · السكور: " + (sd.score || 0) + " · +" + SD_DIFFS[sd.diff].reward + " جنيه";
     } else { st.className = "status"; st.textContent = "التلميحات: " + sd.hints; }
     $("walletn").textContent = coins();
   }
@@ -1152,7 +1311,10 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     sd.done = true;
     if (!sd.rewarded) {
       sd.rewarded = true;
+      var sbase = { easy: 500, medium: 1000, hard: 1500 }[sd.diff] || 500;
+      sd.score = Math.max(100, sbase - sd.elapsed - sd.mistakes * 30 - sd.hints * 50);
       reward(SD_DIFFS[sd.diff].reward, "sudoku");
+      submitScore("sudoku", sd.score, sd.diff, { time: sd.elapsed });
     }
     sdSave(); sdRender();
     confetti(80); showCheer("🧩 عاش! +" + SD_DIFFS[sd.diff].reward + " جنيه");
@@ -1207,6 +1369,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   var MODULES = [
     { id: "tenpair", icon: "🔢", title: "طيزين في لباس", desc: "لعبة الأزواج + تحديات بينكم", ready: true, open: function () { go("game", "play"); } },
     { id: "sudoku", icon: "🧩", title: "سودوكو", desc: "حلها واكسب جنيهات", ready: true, open: function () { go("sudoku"); } },
+    { id: "shop", icon: "🛒", title: "قايمة المشتريات", desc: "اطلب واشتري واكسب جنيهات", ready: true, open: function () { go("shop"); } },
     { id: "chores", icon: "🧹", title: "مهام البيت", desc: "قريباً · مهام بجنيهات", ready: false }
   ];
   function renderHome() {
@@ -1221,9 +1384,11 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
       if (m.ready) b.addEventListener("click", m.open); else b.disabled = true;
       box.appendChild(b);
     });
-    var n = pendingCount();
+    var n = pendingCount(), n2 = shopPendingCount();
     $("home-notice").hidden = n < 1;
     if (n > 0) $("home-notice").textContent = "عندك " + n + " طلب مستنيك في الخدمات 🪙";
+    $("home-notice2").hidden = n2 < 1;
+    if (n2 > 0) $("home-notice2").textContent = "عندك " + n2 + " مشتريات مستنية تأكيدك 🛒";
 
     // المكافآت
     var used = AWAY_COINS * AWAY_SLOTS - awayUsed(), cap = AWAY_COINS * AWAY_SLOTS;
@@ -1235,8 +1400,9 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   }
   function setView(v, sub) {
     view = v; if (sub) gameTab = sub;
-    ["login", "home", "game", "sudoku", "favors"].forEach(function (n) { $("v-" + n).hidden = n !== v; });
-    $("nav").hidden = !(v === "home" || v === "favors");
+    ["login", "home", "game", "sudoku", "favors", "scores", "shop"].forEach(function (n) { $("v-" + n).hidden = n !== v; });
+    $("nav").hidden = !(v === "home" || v === "favors" || v === "scores");
+    $("n-scores").setAttribute("aria-selected", v === "scores" ? "true" : "false");
     $("n-home").setAttribute("aria-selected", v === "home" ? "true" : "false");
     $("n-favors").setAttribute("aria-selected", v === "favors" ? "true" : "false");
     $("t-play").setAttribute("aria-selected", gameTab === "play" ? "true" : "false");
@@ -1245,6 +1411,8 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     $("p-chal").hidden = gameTab !== "chal";
     if (v === "game" && gameTab === "play") renderGame();
     if (v === "sudoku") sdRender();
+    if (v === "shop") renderShop();
+    if (v === "scores") renderScores();
   }
   function go(v, sub) {
     setView(v, sub);
@@ -1480,7 +1648,336 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     $("fav-badge").hidden = n < 1; $("fav-badge").textContent = n;
     if (g && g.length) updateControls(); else $("walletn").textContent = coins();
     if (view === "sudoku") sdRender();
+    renderShop(); renderScores(); shopNotify();
   }
+
+  // ====================== لوحة الترتيب ======================
+  var sbGame = "tenpair", sbRange = "day";
+  var SB_GAMES = [["tenpair", "طيزين في لباس"], ["sudoku", "سودوكو"]];
+  var SB_RANGES = [["day", "النهاردة"], ["week", "الأسبوع"], ["all", "كل الوقت"]];
+  function rangeStart(r) {
+    var n = Math.floor(Date.now() / 86400000);   // اليوم بيبدأ 2 الفجر بتوقيت القاهرة (UTC منتصف الليل)
+    if (r === "day") return n * 86400000;
+    if (r === "week") { var wd = (n + 4) % 7; return (n - ((wd + 1) % 7)) * 86400000; }   // الأسبوع بيبدأ السبت
+    return 0;
+  }
+  function fmtWhen(ms) {
+    try {
+      return new Date(ms).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }) + " " +
+        new Date(ms).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return new Date(ms).toISOString().slice(0, 16).replace("T", " "); }
+  }
+  function ago(ms) {
+    var m = Math.floor(ms / 60000);
+    if (m < 1) return "أقل من دقيقة";
+    if (m < 60) return m + " دقيقة";
+    var hh = Math.floor(m / 60);
+    if (hh < 24) return hh + " ساعة";
+    return Math.floor(hh / 24) + " يوم";
+  }
+  function renderScores() {
+    if (view !== "scores") return;
+    var gb = $("sb-games"), rb = $("sb-ranges"), box = $("sb-list");
+    gb.textContent = ""; rb.textContent = ""; box.textContent = "";
+    SB_GAMES.forEach(function (x) {
+      gb.appendChild(h("button", { class: "chipb", type: "button", text: x[1], "aria-pressed": sbGame === x[0] ? "true" : "false", onclick: function () { sbGame = x[0]; renderScores(); } }));
+    });
+    SB_RANGES.forEach(function (x) {
+      rb.appendChild(h("button", { class: "chipb", type: "button", text: x[1], "aria-pressed": sbRange === x[0] ? "true" : "false", onclick: function () { sbRange = x[0]; renderScores(); } }));
+    });
+    var from = rangeStart(sbRange), best = {};
+    data.scores.forEach(function (s) {
+      if (s.game !== sbGame || (s.at || 0) < from || !s.uid) return;
+      var b = best[s.uid];
+      if (!b || s.score > b.score) best[s.uid] = s;
+    });
+    var rows = Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return (b.score - a.score) || ((a.at || 0) - (b.at || 0)); });
+    if (!rows.length) { box.appendChild(h("div", { class: "empty-note", text: "لسه مفيش سكور في الفترة دي. العب وبقى أول واحد على اللوحة!" })); return; }
+    var medals = ["🥇", "🥈", "🥉"];
+    rows.forEach(function (s, i) {
+      var dl = sbGame === "sudoku" ? (SD_DIFFS[s.diff] || {}).label : (DIFFS[s.diff] || {}).label;
+      var sub = (dl || "") + (sbGame === "sudoku" && s.time ? " · " + sdFmt(s.time) : "") + " · من " + ago(Date.now() - (s.at || 0));
+      box.appendChild(h("div", { class: "rk" + (s.uid === myId ? " me" : "") }, [
+        h("span", { class: "pos", text: medals[i] || String(i + 1) }),
+        h("span", { class: "nm" }, [(names[s.uid] || s.name || "لاعب") + (s.uid === myId ? " (أنا)" : ""), h("span", { class: "sub", text: sub })]),
+        h("span", { class: "sc2", text: String(s.score) })
+      ]));
+    });
+  }
+
+  // ====================== قايمة المشتريات ======================
+  // المكافآت: +1 لو اتجابت قبل ميعاد "محتاجينها قبل" · +1 لو اتجابت في أقل من 24 ساعة من الطلب.
+  // لازم حد تاني (مش اللي جابها) يأكد إنها اتجابت، والجنيهات بتنزل لمشتري الحاجة بعد التأكيد.
+  var SHOP_EARLY = 1, SHOP_FAST = 1, SHOP_FAST_MS = 24 * 3600 * 1000, SHOP_DAILY_CAP = 6;
+  var DEFAULT_CATS = ["خضار وفاكهة", "لحوم وفراخ", "ألبان وبيض", "مخبوزات", "بقالة", "منظفات", "عناية شخصية", "أدوات منزلية", "صيدلية", "أخرى"];
+  var shopTab = "open", shopCat = "all", openBuyId = null, buyDraft = "", pickCat = null, shopSeen = null;
+
+  function allCats() {
+    var out = DEFAULT_CATS.slice();
+    data.shopcats.slice().sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).forEach(function (c) {
+      if (c.name && out.indexOf(c.name) < 0) out.push(c.name);
+    });
+    return out;
+  }
+  function dueEnd(str) { var p = String(str).split("-"); return new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59).getTime(); }
+  function calcShopReward(it, at) {
+    var early = !!(it.due && at <= dueEnd(it.due));
+    var fast = (at - (it.at || 0)) <= SHOP_FAST_MS;
+    return { early: early, fast: fast, amount: (early ? SHOP_EARLY : 0) + (fast ? SHOP_FAST : 0) };
+  }
+  function shopRewardText(r) {
+    var p = [];
+    if (r.early) p.push("قبل الميعاد (+" + SHOP_EARLY + ")");
+    if (r.fast) p.push("في أقل من 24 ساعة من الطلب (+" + SHOP_FAST + ")");
+    return p.join(" · ");
+  }
+  function whoIs(id, fb) { var n = nameOf(id); return (n === "الطرف الآخر" && fb) ? fb : n; }
+  function shopPendingCount() {
+    if (!myId) return 0;
+    var n = 0;
+    data.shop.forEach(function (it) { if (it.status === "pending_confirm" && it.boughtBy !== myId) n++; });
+    return n;
+  }
+  function shopEarnedToday(uid, exceptId) {
+    var from = rangeStart("day"), s = 0;
+    data.ledger.forEach(function (l) {
+      if (l.uid === uid && String(l.reason || "").indexOf("shop") === 0 && (l.at || 0) >= from && l.id !== exceptId) s += Number(l.delta) || 0;
+    });
+    return s;
+  }
+
+  function addShopItem(o) {
+    return guarded(function () {
+      return db.collection("shop").add({ name: o.name, qty: o.qty || "1", cat: o.cat, src: o.src || "", due: o.due || "", by: myId, byName: myName, status: "open", at: Date.now() });
+    });
+  }
+  function markBought(it, src) {
+    return guarded(function () {
+      return db.doc("shop/" + it.id).update({ status: "pending_confirm", boughtBy: myId, boughtByName: myName, boughtAt: Date.now(), boughtFrom: src || "" });
+    });
+  }
+  function revertBought(it, rejected) {
+    return guarded(function () {
+      var up = { status: "open", boughtBy: null, boughtByName: null, boughtAt: null, boughtFrom: "" };
+      if (rejected) { up.rejectedBy = myId; up.rejectCount = (it.rejectCount || 0) + 1; }
+      return db.doc("shop/" + it.id).update(up);
+    });
+  }
+  function confirmBought(it) {
+    return guarded(async function () {
+      if (it.boughtBy === myId) throw new Error("self-confirm");
+      var r = calcShopReward(it, it.boughtAt || Date.now());
+      var amount = r.amount, capped = false, lid = "shop_" + it.id;
+      if (amount > 0) {
+        var room = Math.max(0, SHOP_DAILY_CAP - shopEarnedToday(it.boughtBy, lid));
+        if (amount > room) { amount = room; capped = true; }
+      }
+      if (amount > 0) await db.doc("ledger/" + lid).set({ uid: it.boughtBy, delta: amount, reason: "shop", ref: it.id, at: Date.now() });
+      await db.doc("shop/" + it.id).update({ status: "bought", confirmedBy: myId, confirmedByName: myName, confirmedAt: Date.now(), rewardCoins: amount, rewardEarly: r.early, rewardFast: r.fast, rewardCapped: capped });
+    });
+  }
+  function cancelItem(it) {
+    return guarded(function () {
+      return db.doc("shop/" + it.id).update({ status: "cancelled", cancelledBy: myId, cancelledByName: myName, cancelledAt: Date.now() });
+    });
+  }
+  function addCategory(name) {
+    name = (name || "").trim();
+    if (!name) { setMsg("اكتب اسم الكاتيجوري."); return Promise.resolve(false); }
+    var low = name.toLowerCase(), found = null;
+    allCats().forEach(function (c) { if (c.toLowerCase() === low) found = c; });
+    if (found) { pickCat = found; fillCatSelect(); setMsg("الكاتيجوري موجودة، اخترتهالك."); return Promise.resolve(true); }
+    pickCat = name;   // الـ snapshot بيوصل قبل ما الـ promise يخلص، فلازم نحدد الاختيار قبل الإضافة
+    return guarded(function () { return db.collection("shopcats").add({ name: name, by: myId, at: Date.now() }); }).then(function (okSave) {
+      if (!okSave) pickCat = null;
+      return okSave;
+    });
+  }
+
+  function fillCatSelect() {
+    var sel = $("s-cat"), cur = pickCat || sel.value, cats = allCats();
+    sel.textContent = "";
+    cats.forEach(function (c) { sel.appendChild(h("option", { value: c, text: c })); });
+    sel.value = cats.indexOf(cur) > -1 ? cur : cats[0];
+    pickCat = null;
+  }
+  function shopOrder(a, b) {
+    var ad = a.due ? dueEnd(a.due) : Infinity, bd = b.due ? dueEnd(b.due) : Infinity;
+    if (ad !== bd) return ad < bd ? -1 : 1;
+    return (a.at || 0) - (b.at || 0);
+  }
+  function ageCls(ms) { var d = ms / 86400000; return d < 2 ? "ok" : (d < 5 ? "mid" : "old"); }
+
+  function shopCard(it) {
+    var now = Date.now(), pend = it.status === "pending_confirm", age = now - (it.at || now);
+    var dueMs = it.due ? dueEnd(it.due) : 0, overdue = !!(dueMs && now > dueMs), kids = [];
+    kids.push(h("div", { class: "top" }, [
+      h("span", { class: "title", text: it.name }),
+      h("span", { class: "pill", text: "الكمية: " + (it.qty || "1") })
+    ]));
+    kids.push(h("div", { class: "meta", text: (it.cat || "أخرى") + (it.src ? " · من: " + it.src : "") }));
+    kids.push(h("div", { class: "meta" }, [
+      "طلبها " + whoIs(it.by, it.byName) + " · بقالها ",
+      h("b", { class: "age " + ageCls(age), text: ago(age) })
+    ]));
+    if (it.due) {
+      var left = dueMs - now, dl;
+      if (overdue) dl = "⚠️ متأخرة عن ميعادها (" + it.due + ")";
+      else if (left < 86400000) dl = "⏰ محتاجينها النهاردة";
+      else dl = "محتاجينها قبل " + it.due + " (باقي " + Math.floor(left / 86400000) + " يوم)";
+      kids.push(h("div", { class: "meta", style: overdue ? "color:var(--bad);font-weight:700" : "", text: dl }));
+    }
+    if (it.rejectCount) kids.push(h("div", { class: "meta", text: "اترفض تأكيدها " + it.rejectCount + " مرة." }));
+
+    var btns = [];
+    if (!pend) {
+      var pr = calcShopReward(it, now);
+      if (pr.amount > 0) kids.push(h("div", { class: "pill good", style: "align-self:flex-start;white-space:normal", text: "🎁 لو اتجابت دلوقتي: +" + pr.amount + " جنيه · " + shopRewardText(pr) }));
+      btns.push(h("button", { class: "btn sm primary", type: "button", text: openBuyId === it.id ? "إخفاء" : "اتجابت ✔", onclick: function () {
+        openBuyId = openBuyId === it.id ? null : it.id; buyDraft = it.src || ""; renderShop();
+      } }));
+      btns.push(h("button", { class: "btn sm danger", type: "button", text: "خلاص مش محتاجينها", onclick: function () {
+        if (window.confirm("تلغي \"" + it.name + "\"؟")) cancelItem(it);
+      } }));
+      kids.push(h("div", { class: "btns" }, btns));
+      if (openBuyId === it.id) {
+        var inp = h("input", { id: "buy-src", maxlength: "40", placeholder: "جبتها منين؟ (اختياري)", value: buyDraft, autocomplete: "off" });
+        inp.addEventListener("input", function () { buyDraft = inp.value; });
+        kids.push(h("div", { class: "settle-box" }, [
+          h("div", { class: "meta", text: "بعد ما تسجّلها لازم حد تاني يأكد إنها اتجابت." }),
+          h("div", { class: "settle-row" }, [inp]),
+          h("div", { class: "settle-row" }, [h("button", { class: "btn sm primary", type: "button", text: "سجّلها", onclick: function () {
+            var v = (buyDraft || "").trim(); openBuyId = null; buyDraft = ""; markBought(it, v);
+          } })])
+        ]));
+      }
+    } else {
+      var rr = calcShopReward(it, it.boughtAt || now);
+      kids.push(h("div", { class: "meta", text: whoIs(it.boughtBy, it.boughtByName) + " سجّل إنه جابها" + (it.boughtFrom ? " من " + it.boughtFrom : "") + " · من " + ago(now - (it.boughtAt || now)) }));
+      kids.push(h("div", { class: "pill warn", style: "align-self:flex-start;white-space:normal", text: rr.amount > 0 ? "مستني التأكيد · مكافأة محتملة: " + rr.amount + " جنيه" : "مستني التأكيد" }));
+      if (it.boughtBy === myId) {
+        kids.push(h("div", { class: "meta", text: "لازم الطرف الآخر يأكد عشان الجنيهات تنزل." }));
+        btns.push(h("button", { class: "btn sm", type: "button", text: "تراجع عن التسجيل", onclick: function () { revertBought(it, false); } }));
+      } else {
+        btns.push(h("button", { class: "btn sm primary", type: "button", text: "أكد إنها اتجابت ✔", onclick: function () { confirmBought(it); } }));
+        btns.push(h("button", { class: "btn sm danger", type: "button", text: "ماجتش ✘", onclick: function () { revertBought(it, true); } }));
+      }
+      kids.push(h("div", { class: "btns" }, btns));
+    }
+    return h("div", { class: "card" + (pend ? " pending" : (overdue ? " overdue" : "")) }, kids);
+  }
+
+  function histCard(it) {
+    var kids = [], cancelled = it.status === "cancelled";
+    kids.push(h("div", { class: "top" }, [
+      h("span", { class: "title", text: it.name }),
+      h("span", { class: cancelled ? "pill bad" : "pill good", text: cancelled ? "اتلغت" : "اتجابت ✔" })
+    ]));
+    kids.push(h("div", { class: "meta", text: (it.cat || "أخرى") + " · الكمية: " + (it.qty || "1") }));
+    kids.push(h("div", { class: "meta", text: "اتطلبت: " + fmtWhen(it.at || 0) + " · " + whoIs(it.by, it.byName) }));
+    if (cancelled) {
+      kids.push(h("div", { class: "meta", text: "ألغاها " + whoIs(it.cancelledBy, it.cancelledByName) + (it.cancelledAt ? " · " + fmtWhen(it.cancelledAt) : "") }));
+    } else {
+      kids.push(h("div", { class: "meta", text: "اتجابت: " + fmtWhen(it.boughtAt || 0) + " · " + whoIs(it.boughtBy, it.boughtByName) + (it.boughtFrom ? " · من " + it.boughtFrom : "") }));
+      kids.push(h("div", { class: "meta" }, ["المدة من الطلب للشراء: ", h("b", { class: "age " + ageCls((it.boughtAt || 0) - (it.at || 0)), text: ago((it.boughtAt || 0) - (it.at || 0)) })]));
+      kids.push(h("div", { class: "meta", text: "أكدها: " + whoIs(it.confirmedBy, it.confirmedByName) }));
+      if (it.rewardCoins > 0) kids.push(h("div", { class: "verdict", text: "🎁 +" + it.rewardCoins + " جنيه لـ " + whoIs(it.boughtBy, it.boughtByName) + " · " + shopRewardText({ early: it.rewardEarly, fast: it.rewardFast }) + (it.rewardCapped ? " (اتقصّت بالحد اليومي)" : "") }));
+    }
+    kids.push(h("div", { class: "btns" }, [h("button", { class: "btn sm", type: "button", text: "اطلبها تاني", onclick: function () {
+      addShopItem({ name: it.name, qty: it.qty, cat: it.cat, src: it.src }).then(function (okSave) { if (okSave) setMsg("اتضافت \"" + it.name + "\" للمطلوب."); });
+    } })]));
+    return h("div", { class: "card" + (cancelled ? " cancelled" : "") }, kids);
+  }
+
+  function renderShop() {
+    var np = shopPendingCount();
+    $("shop-badge").hidden = np < 1; $("shop-badge").textContent = np;
+    if (view !== "shop") return;
+    $("st-open").setAttribute("aria-selected", shopTab === "open" ? "true" : "false");
+    $("st-hist").setAttribute("aria-selected", shopTab === "hist" ? "true" : "false");
+    $("sp-open").hidden = shopTab !== "open";
+    $("sp-hist").hidden = shopTab !== "hist";
+    fillCatSelect();
+    var dl = $("s-names"), seen = {};
+    dl.textContent = "";
+    data.shop.forEach(function (it) { if (it.name && !seen[it.name]) { seen[it.name] = 1; dl.appendChild(h("option", { value: it.name })); } });
+
+    if (shopTab === "open") {
+      var open = data.shop.filter(function (it) { return it.status === "open" || it.status === "pending_confirm"; });
+      var counts = {}; open.forEach(function (it) { counts[it.cat || "أخرى"] = (counts[it.cat || "أخرى"] || 0) + 1; });
+      if (shopCat !== "all" && !counts[shopCat]) shopCat = "all";
+      var fb = $("shop-filter"); fb.textContent = "";
+      fb.appendChild(h("button", { class: "chipb", type: "button", text: "الكل (" + open.length + ")", "aria-pressed": shopCat === "all" ? "true" : "false", onclick: function () { shopCat = "all"; renderShop(); } }));
+      Object.keys(counts).forEach(function (c) {
+        fb.appendChild(h("button", { class: "chipb", type: "button", text: c + " (" + counts[c] + ")", "aria-pressed": shopCat === c ? "true" : "false", onclick: function () { shopCat = c; renderShop(); } }));
+      });
+      var list = open.filter(function (it) { return shopCat === "all" || (it.cat || "أخرى") === shopCat; });
+      list.sort(function (a, b) {
+        var am = a.status === "pending_confirm" && a.boughtBy !== myId ? 0 : 1, bm = b.status === "pending_confirm" && b.boughtBy !== myId ? 0 : 1;
+        return am - bm || shopOrder(a, b);
+      });
+      var box = $("shop-list"); box.textContent = "";
+      if (!list.length) box.appendChild(h("div", { class: "empty-note", text: "القايمة فاضية. دوس \"+ عنصر جديد\" وضيف اللي محتاجينه." }));
+      list.forEach(function (it) { box.appendChild(shopCard(it)); });
+    } else {
+      var done = data.shop.filter(function (it) { return it.status === "bought" || it.status === "cancelled"; });
+      done.sort(function (a, b) { return ((b.confirmedAt || b.cancelledAt || b.at || 0)) - ((a.confirmedAt || a.cancelledAt || a.at || 0)); });
+      var bought = done.filter(function (it) { return it.status === "bought"; }), tot = 0, per = {};
+      bought.forEach(function (it) { tot += (it.boughtAt || 0) - (it.at || 0); per[it.boughtBy] = (per[it.boughtBy] || 0) + 1; });
+      var topId = null; Object.keys(per).forEach(function (k) { if (!topId || per[k] > per[topId]) topId = k; });
+      var st = $("shop-stats"); st.textContent = "";
+      [[String(bought.length), "اتجابت"], [bought.length ? ago(tot / bought.length) : "—", "متوسط وقت الشراء"],
+       [topId ? whoIs(topId, "") + " (" + per[topId] + ")" : "—", "أكتر واحد جاب"]].forEach(function (x) {
+        st.appendChild(h("div", { class: "statbox" }, [h("b", { text: x[0] }), x[1]]));
+      });
+      var hb = $("shop-hist"); hb.textContent = "";
+      if (!done.length) hb.appendChild(h("div", { class: "empty-note", text: "لسه مفيش حاجة اتجابت." }));
+      done.slice(0, 60).forEach(function (it) { hb.appendChild(histCard(it)); });
+    }
+  }
+
+  function shopNotify() {
+    if (!shopLoaded || !myId) return;
+    function mine(it) { return it.status === "bought" && it.boughtBy === myId && it.rewardCoins > 0; }
+    function saveSeen() { try { localStorage.setItem(SHOPSEEN_KEY, JSON.stringify(shopSeen)); } catch (e) {} }
+    if (shopSeen === null) {
+      try { shopSeen = JSON.parse(localStorage.getItem(SHOPSEEN_KEY) || "null"); } catch (e) { shopSeen = null; }
+      if (!Array.isArray(shopSeen)) { shopSeen = data.shop.filter(mine).map(function (it) { return it.id; }); saveSeen(); return; }
+    }
+    var fresh = [];
+    data.shop.forEach(function (it) { if (mine(it) && shopSeen.indexOf(it.id) < 0) { shopSeen.push(it.id); fresh.push(it); } });
+    if (!fresh.length) return;
+    saveSeen();
+    var sum = 0; fresh.forEach(function (it) { sum += it.rewardCoins; });
+    showCheer("🛒 +" + sum + " جنيه مشتريات");
+    var f0 = fresh[0];
+    setMsg("جبت \"" + f0.name + "\": " + shopRewardText({ early: f0.rewardEarly, fast: f0.rewardFast }) + (fresh.length > 1 ? " (وغيرها)" : ""));
+  }
+
+  $("n-scores").addEventListener("click", function () { go("scores"); });
+  $("home-notice2").addEventListener("click", function () { go("shop"); });
+  $("shop-back").addEventListener("click", function () { go("home"); });
+  $("st-open").addEventListener("click", function () { shopTab = "open"; renderShop(); });
+  $("st-hist").addEventListener("click", function () { shopTab = "hist"; renderShop(); });
+  $("shop-toggle").addEventListener("click", function () {
+    var f = $("shop-form"); f.hidden = !f.hidden;
+    $("shop-toggle").textContent = f.hidden ? "+ عنصر جديد" : "إخفاء النموذج";
+    if (!f.hidden) $("s-name").focus();
+  });
+  $("cat-add-open").addEventListener("click", function () { $("cat-add-row").hidden = !$("cat-add-row").hidden; if (!$("cat-add-row").hidden) $("cat-new").focus(); });
+  $("cat-add-save").addEventListener("click", function () {
+    addCategory($("cat-new").value).then(function (okSave) { if (okSave) { $("cat-new").value = ""; $("cat-add-row").hidden = true; } });
+  });
+  $("shop-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("s-name").value.trim();
+    if (!name) { setMsg("اكتب إيه المطلوب."); return; }
+    var dup = data.shop.some(function (it) { return (it.status === "open" || it.status === "pending_confirm") && it.name.trim().toLowerCase() === name.toLowerCase(); });
+    if (dup) { setMsg("\"" + name + "\" موجودة بالفعل في القايمة."); return; }
+    addShopItem({ name: name, qty: $("s-qty").value.trim() || "1", cat: $("s-cat").value, src: $("s-src").value.trim(), due: $("s-due").value }).then(function (okSave) {
+      if (okSave) { $("s-name").value = ""; $("s-qty").value = "1"; $("s-src").value = ""; $("s-due").value = ""; setMsg("اتضافت \"" + name + "\"."); $("s-name").focus(); }
+    });
+  });
 
   // ---------- ربط الأحداث ----------
   $("who-save").addEventListener("click", savePlayerIdentity);
@@ -1514,6 +2011,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
   $("new").addEventListener("click", function () {
     if (animating || mode.type === "chal") return;
     if (!over && score > 0 && !window.confirm("تبدأ لعبة جديدة؟ اللعبة الحالية هتتمسح.")) return;
+    if (score > 0) submitScore("tenpair", score, diff);
     newGame();
   });
   $("chal-exit").addEventListener("click", exitChallenge);
@@ -1691,14 +2189,14 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     names[myId] = myName;
     var sfx = "-" + myId;
     PROGRESS_KEY = "tenpair-progress-v5" + sfx; BESTS_KEY = "tenpair-bests" + sfx;
-    COINS_KEY = "tenpair-localcoins" + sfx; SD_KEY = "sudoku-v1" + sfx;
+    COINS_KEY = "tenpair-localcoins" + sfx; SD_KEY = "sudoku-v1" + sfx; SHOPSEEN_KEY = "shop-seen" + sfx;
     try { var lc = parseInt(localStorage.getItem(COINS_KEY), 10); if (!isNaN(lc)) localCoins = lc; } catch (e) {}
     try { bests = JSON.parse(localStorage.getItem(BESTS_KEY) || "{}") || {}; } catch (e) { bests = {}; }
     document.body.classList.remove("loggedout");
     initGame(); sdInit();
     editingIdentity = false;
     $("sync-state").textContent = "· وضع محلي";
-    ["players", "ledger", "favors", "challenges", "results"].forEach(subscribe);
+    ["players", "ledger", "favors", "challenges", "results", "scores", "shop", "shopcats"].forEach(subscribe);
     syncPlayerUI(); renderLists();
     try { window.history.replaceState({ v: "home", sub: "play" }, ""); } catch (e) {}
     setView("home");
@@ -1709,7 +2207,7 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
     try {
       db.collection(name).onSnapshot(function (s) {
         data[name] = s.docs.map(function (d) { var o = Object.assign({}, d.data()); o.id = d.id; return o; });
-        if (name !== "results") online = true;
+        if (CORE.indexOf(name) > -1) online = true;
         if ($("sync-state") && online) $("sync-state").textContent = "· متصل ومزامن";
         if (name === "players" && !playersSeen) {
           playersSeen = true;
@@ -1718,11 +2216,15 @@ h2 { margin: 0; font-size: 1.1rem; color: var(--fg); border-bottom: 2px solid va
           }
         }
         if (name === "ledger") { ledgerLoaded = true; checkDaily(); }
+        if (name === "shop") shopLoaded = true;
         renderLists();
       }, function (err) {
-        if (name !== "results") {
+        if (CORE.indexOf(name) > -1) {
           online = false;
           if ($("sync-state")) $("sync-state").textContent = "· وضع محلي";
+        } else if (!noPerm[name]) {
+          noPerm[name] = true;
+          setMsg("لازم تضيف صلاحيات كولكشن \"" + name + "\" في Firestore Rules.");
         }
         renderLists();
       });
